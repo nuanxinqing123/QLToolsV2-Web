@@ -1,4 +1,4 @@
-import axios from 'axios'
+import axios, { AxiosResponse } from 'axios'
 
 // 认证相关接口类型定义
 export interface CaptchaResponse {
@@ -47,8 +47,10 @@ export interface LogoutResponse {
  * 获取验证码
  * 生成算术验证码并返回验证码ID与Base64图片
  */
-export function getCaptcha() {
-  return axios.get<CaptchaResponse>('/api/auth/captcha')
+import { HttpResponse } from './interceptor';
+
+export function getCaptcha(): Promise<AxiosResponse<HttpResponse<CaptchaResponse>>> {
+    return axios.get<HttpResponse<CaptchaResponse>>('/api/auth/captcha')
 }
 
 /**

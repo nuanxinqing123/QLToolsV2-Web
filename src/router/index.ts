@@ -20,7 +20,6 @@ const router = createRouter({
     routes: [
         {
             path: "/",
-            // redirect: "/variable/variable-list", // variable-list dashboard/workplace
             redirect: "/commitVariable", // variable-list dashboard/workplace
         },
         CommitVariable,

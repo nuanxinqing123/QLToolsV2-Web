@@ -124,8 +124,8 @@ export default defineComponent({
         const fetchCaptcha = async () => {
             try {
                 const res = await getCaptchaImage();
-                captcha.value = res.data;
-                userInfo.captcha_id = res.data.captcha_id;
+                captcha.value = res.data.data;
+                userInfo.captcha_id = res.data.data.captcha_id;
             } catch (err) {
                 Message.error("获取验证码失败");
             }

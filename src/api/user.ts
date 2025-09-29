@@ -99,7 +99,10 @@ export function logout() {
 /**
  * 获取验证码
  */
-export function getCaptchaImage() {
+import { AxiosResponse } from 'axios';
+import { HttpResponse } from './interceptor';
+
+export function getCaptchaImage(): Promise<AxiosResponse<HttpResponse<CaptchaResponse>>> {
   return getCaptcha()
 }
 
