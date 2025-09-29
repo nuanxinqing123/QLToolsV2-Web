@@ -61,7 +61,7 @@
                         <IconUser v-else />
                     </a-avatar>
                     <template #content>
-                        <a-doption v-if="getToken() !== '110'">
+                        <a-doption v-if="getAccessToken() !== '110'">
                             <a-space @click="handleLogout">
                                 <icon-export />
                                 <span> 退出登录 </span>
@@ -82,7 +82,7 @@ import { useAppStore, useUserStore } from "@/store";
 import useUser from "@/hooks/user";
 import logImage from "@/assets/icons/arco-logo.svg?url";
 import MessageBox from "../message-box/index.vue";
-import { getToken } from "@/utils/auth";
+import { getAccessToken } from "@/utils/auth";
 
 export default defineComponent({
     components: {
@@ -138,13 +138,12 @@ export default defineComponent({
             Message.success(res as string);
         };
         const goLogin = () => {
-            if (getToken() === "110") {
+            if (getAccessToken() === "110") {
                 logout("", true);
             }
         };
         return {
             goLogin,
-            getToken,
             theme,
             avatar,
             toggleTheme,
@@ -156,6 +155,7 @@ export default defineComponent({
             setDropDownVisible,
             switchRoles,
             logImage,
+            getAccessToken,
         };
     },
 });

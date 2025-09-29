@@ -39,7 +39,7 @@ import NavBar from "@/components/navbar/index.vue";
 import Menu from "@/components/menu/index.vue";
 import Footer from "@/components/footer/index.vue";
 import usePermission from "@/hooks/permission";
-import { getToken } from "@/utils/auth";
+import { getAccessToken } from "@/utils/auth";
 
 export default defineComponent({
     components: {
@@ -81,7 +81,7 @@ export default defineComponent({
             }
         );
         return {
-            getToken,
+            getAccessToken,
             navbar,
             menu,
             footer,

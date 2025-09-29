@@ -1,22 +1,38 @@
 import { v4 as uuidv4 } from 'uuid';
 
+const ACCESS_TOKEN_KEY = 'access_token';
+const REFRESH_TOKEN_KEY = 'refresh_token';
+
 const isLogin = () => {
-    return (
-        !!localStorage.getItem("token") &&
-        localStorage.getItem("token") !== "110"
-    );
+    return !!localStorage.getItem(ACCESS_TOKEN_KEY);
 };
 
-const getToken = () => {
-    return localStorage.getItem("token");
+const getAccessToken = () => {
+    return localStorage.getItem(ACCESS_TOKEN_KEY);
 };
 
-const setToken = (token: string) => {
-    localStorage.setItem("token", token);
+const setAccessToken = (token: string) => {
+    localStorage.setItem(ACCESS_TOKEN_KEY, token);
 };
 
-const clearToken = () => {
-    localStorage.removeItem("token");
+const getRefreshToken = () => {
+    return localStorage.getItem(REFRESH_TOKEN_KEY);
 };
 
-export { isLogin, getToken, setToken, clearToken };
+const setRefreshToken = (token: string) => {
+    localStorage.setItem(REFRESH_TOKEN_KEY, token);
+};
+
+const clearTokens = () => {
+    localStorage.removeItem(ACCESS_TOKEN_KEY);
+    localStorage.removeItem(REFRESH_TOKEN_KEY);
+};
+
+export {
+    isLogin,
+    getAccessToken,
+    setAccessToken,
+    getRefreshToken,
+    setRefreshToken,
+    clearTokens,
+};

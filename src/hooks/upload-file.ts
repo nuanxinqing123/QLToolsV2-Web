@@ -1,11 +1,11 @@
-import { getToken } from '@/utils/auth';
+import { getAccessToken } from "@/utils/auth";
 import { Message } from '@arco-design/web-vue';
 
 // 上传文件所需参数
 export default function useUploadFile() {
   // 请求头携带token
   const headers = {
-    token: getToken(),
+    Authorization: `Bearer ${getAccessToken()}`,
   };
   const avatarValidated = (file: File) => {
     const isJpgOrPng =

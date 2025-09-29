@@ -1,11 +1,18 @@
 import axios, { AxiosRequestConfig, AxiosResponse } from "axios";
-import { Message, Modal } from "@arco-design/web-vue";
-import { useUserStore } from "@/store";
-import { RenderContent } from "@arco-design/web-vue/es/_utils/types";
-import { getToken } from "@/utils/auth";
-import { v4 as uuidv4 } from 'uuid';
+import { Message, Modal } from '@arco-design/web-vue';
+import { useUserStore } from '@/store';
+import {
+    getAccessToken,
+    getRefreshToken,
+    setAccessToken,
+    clearTokens,
+} from '@/utils/auth';
+import { refreshToken as refreshTokenApi } from '@/api/auth';
 
-let showMsg = true;
+// 标记是否正在刷新令牌
+let isRefreshing = false;
+// 存储因令牌过期而挂起的请求
+let requests: ((token: string) => void)[] = [];
 
 export interface HttpResponse<T = unknown> {
     status: number;
@@ -14,31 +21,18 @@ export interface HttpResponse<T = unknown> {
     data: T;
 }
 
-// 配置请求路径和超时时间
-// axios.defaults.baseURL = process.env.BASE_API
-
 if (import.meta.env.VITE_API_BASE_URL) {
     axios.defaults.baseURL = import.meta.env.VITE_API_BASE_URL;
 }
 
 axios.defaults.timeout = 5000;
 
-// 生成幂等令牌函数
-const generateIdempotentToken = () => {
-  return uuidv4();
-};
-
 // 请求拦截器
 axios.interceptors.request.use(
-    // @ts-ignore
-    (config: AxiosRequestConfig) => {
-        if (config.headers && getToken()) {
-            config.headers.Authorization = `Bearer ${getToken()}`;
-        }
-        // 非GET请求添加幂等令牌
-        if (config.method?.toUpperCase() !== 'GET') {
-            // @ts-ignore
-          config.headers['Idempotent-Token'] = generateIdempotentToken();
+    (config: any) => {
+        const token = getAccessToken();
+        if (token && config.headers) {
+            config.headers.Authorization = `Bearer ${token}`;
         }
         return config;
     },
@@ -50,51 +44,59 @@ axios.interceptors.request.use(
 // 响应拦截器
 axios.interceptors.response.use(
     (response: AxiosResponse<HttpResponse>) => {
-        const res: any = response.data;
-        // 根据新的API文档，成功响应码为20000
+        const res = response.data;
         if (res.code !== 20000) {
-            if (
-                // 根据新的API文档，401表示需要登录或认证失败
-                [401].includes(res.code) &&
-                response.config.url !== "/api/user/info" &&
-                showMsg
-            ) {
-                showMsg = false;
-                Modal.warning({
-                    title: "确认注销",
-                    content: res.data as RenderContent,
-                    okText: "确定",
-                    maskClosable: false,
-                    async onOk() {
-                        const userStore = useUserStore();
-                        await userStore.clearCache();
-                        showMsg = true;
-                        window.location.reload();
-                    },
-                });
-            } else if (showMsg) {
-                let msg = "";
-                if (typeof res.msg === "string") {
-                    msg = res.msg;
-                } else if (typeof res.msg === "object" && res.msg !== null) {
-                    // 获取res.msg对象里面所有的值拼接起来
-                    /* eslint-disable */
-                    for (const key in res.msg) {
-                        msg += res.msg[key];
-                    }
+            Message.error({
+                content: res.msg || 'Error',
+                duration: 5 * 1000,
+            });
+            return Promise.reject(new Error(res.msg || 'Error'));
+        }
+        return response;
+    },
+    async (error) => {
+        const { response, config } = error;
+        // 当访问令牌过期时，响应状态码通常为401
+        if (response && response.status === 401 && config && !config.url.includes('/api/auth/refresh')) {
+            if (!isRefreshing) {
+                isRefreshing = true;
+                try {
+                    const refreshToken = getRefreshToken();
+                    if (!refreshToken) throw new Error('No refresh token');
+
+                    const res = await refreshTokenApi({ refresh_token: refreshToken });
+                    const newAccessToken = res.data.access_token;
+                    setAccessToken(newAccessToken);
+
+                    // 重试所有挂起的请求
+                    requests.forEach((cb) => cb(newAccessToken));
+                    requests = [];
+
+                    // 重试原始请求
+                    config.headers.Authorization = `Bearer ${newAccessToken}`;
+                    return axios(config);
+                } catch (e) {
+                    // 刷新失败，清除令牌并重新登录
+                    const userStore = useUserStore();
+                    await userStore.logout();
+                    window.location.reload();
+                    return Promise.reject(e);
+                } finally {
+                    isRefreshing = false;
                 }
-                Message.error({
-                    content: msg || "Error",
-                    duration: 5 * 1000,
+            } else {
+                // 如果正在刷新令牌，则将请求加入队列
+                return new Promise((resolve) => {
+                    requests.push((token: string) => {
+                        config.headers.Authorization = `Bearer ${token}`;
+                        resolve(axios(config));
+                    });
                 });
             }
-            return Promise.reject(new Error(res.msg || "Error"));
         }
-        return res;
-    },
-    (error) => {
+
         Message.error({
-            content: "请求失败",
+            content: error.msg || '请求失败',
             duration: 5 * 1000,
         });
         return Promise.reject(error);

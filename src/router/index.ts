@@ -16,7 +16,7 @@ import { useUserStore } from "@/store";
 import "nprogress/nprogress.css";
 import usePermission from "@/hooks/permission";
 import PageLayout from "@/layout/page-layout.vue";
-import { isLogin, setToken } from "@/utils/auth";
+import { isLogin } from "@/utils/auth";
 import Login from "./modules/login";
 import CommitVariable from "./modules/commitVariable";
 import appRoutes from "./modules";
@@ -90,28 +90,19 @@ router.beforeEach(async (to, from, next) => {
             }
         }
     } else {
-        setToken("110");
-        userStore.switchRoles(false);
-        crossroads();
-
-        // if (to.name === "login") {
-        //     next();
-        //     NProgress.done();
-        //     return;
-        // }
-        // next({
-        //     name: "login",
-        //     query: {
-        //         redirect: to.name,
-        //         ...to.query,
-        //     } as LocationQueryRaw,
-        // });
+        if (to.name === "login") {
+            next();
+            NProgress.done();
+            return;
+        }
+        next({
+            name: "login",
+            query: {
+                redirect: to.name,
+                ...to.query,
+            } as LocationQueryRaw,
+        });
         NProgress.done();
-
-        //   next({
-        //     name: "service-list-online",
-        // });
-        // NProgress.done();
     }
 });
 

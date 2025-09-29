@@ -11,7 +11,11 @@ import {
     resetPassword,
     ResetPasswordData,
 } from "@/api/user";
-import { setToken, clearToken } from "@/utils/auth";
+import {
+    setAccessToken,
+    setRefreshToken,
+    clearTokens,
+} from '@/utils/auth';
 import { RoleEnum } from "@/enums/RoleEnum";
 import boyAvatar from "@/assets/svg/avatar-boy.svg?url";
 import { UserState } from "./types";
@@ -89,24 +93,18 @@ export const useUserStore = defineStore("user", {
         async login(loginForm: LoginData) {
             try {
                 const res = await userLogin(loginForm);
-                setToken(String(res.data));
-                this.switchRoles(true);
+                if (res.access_token) {
+                    setAccessToken(res.access_token);
+                }
+                if (res.refresh_token) {
+                    setRefreshToken(res.refresh_token);
+                }
             } catch (err) {
-                clearToken();
+                clearTokens();
                 throw err;
             }
         },
 
-        // 手机号登录
-        async phoneLogin(loginForm: PhoneLoginData) {
-            try {
-                const res = await phoneLogin(loginForm);
-                setToken(String(res.data));
-            } catch (err) {
-                clearToken();
-                throw err;
-            }
-        },
 
         // 注册账号
         async register(registerForm: RegisterData) {
@@ -129,7 +127,7 @@ export const useUserStore = defineStore("user", {
         //  清理缓存
         async clearCache() {
             this.resetInfo();
-            clearToken();
+            clearTokens();
         },
     },
 });
