@@ -1,10 +1,3 @@
-/*
- * @Descripttion: Descripttion
- * @Author: LiLei
- * @Date: 2024-04-28 16:39:49
- * @LastEditors: LiLei
- * @LastEditTime: 2024-05-11 17:41:33
- */
 import {
     createRouter,
     createWebHistory,
