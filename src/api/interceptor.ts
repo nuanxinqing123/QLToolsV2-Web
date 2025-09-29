@@ -1,18 +1,3 @@
-/*
- * @Descripttion: Descripttion
- * @Author: LiLei
- * @Date: 2024-04-28 16:39:49
- * @LastEditors: LiLei
- * @LastEditTime: 2024-04-28 21:08:40
- */
-/* eslint-disable no-restricted-syntax */
-/*
- * @Descripttion: Descripttion
- * @Author: LiLei
- * @Date: 2024-04-26 09:22:54
- * @LastEditors: LiLei
- * @LastEditTime: 2024-04-28 16:52:10
- */
 import axios, { AxiosRequestConfig, AxiosResponse } from "axios";
 import { Message, Modal } from "@arco-design/web-vue";
 import { useUserStore } from "@/store";
@@ -66,9 +51,11 @@ axios.interceptors.request.use(
 axios.interceptors.response.use(
     (response: AxiosResponse<HttpResponse>) => {
         const res: any = response.data;
-        if (res.code !== 2000) {
+        // 根据新的API文档，成功响应码为20000
+        if (res.code !== 20000) {
             if (
-                [601, 602].includes(res.code) &&
+                // 根据新的API文档，401表示需要登录或认证失败
+                [401].includes(res.code) &&
                 response.config.url !== "/api/user/info" &&
                 showMsg
             ) {

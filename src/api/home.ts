@@ -1,19 +1,40 @@
-/*
- * @Descripttion: Descripttion
- * @Author: LiLei
- * @Date: 2024-04-26 09:22:54
- * @LastEditors: LiLei
- * @LastEditTime: 2024-05-11 17:55:20
- */
-import axios from "axios";
+import axios from 'axios'
+// 导入新的公开接口API
+import { 
+  getOnlineServices, 
+  submitVariable,
+  checkCDK,
+  calculateAvailableSlots,
+  type OnlineServiceInfo,
+  type SubmitVariableRequest,
+  type CheckCDKRequest
+} from './service'
 
-// 在线服务
-export function onlineService(data: any) {
-    return axios.get("/api/online/service", { params: data });
+/**
+ * 获取在线服务 - 兼容旧版本接口
+ */
+export function onlineService(data?: any) {
+  return getOnlineServices()
 }
 
-// 提交服务
-
+/**
+ * 提交服务 - 兼容旧版本接口
+ * 将旧版本的提交数据转换为新版本格式
+ */
 export function submitService(data: any) {
-    return axios.post("/api/submit/service", data);
+  const submitRequest: SubmitVariableRequest = {
+    env_id: data.env_id || data.envId,
+    value: data.value,
+    key: data.key,
+    remarks: data.remarks
+  }
+  return submitVariable(submitRequest)
+}
+
+// 导出新的API函数供直接使用
+export { 
+  getOnlineServices,
+  submitVariable,
+  checkCDK,
+  calculateAvailableSlots
 }
