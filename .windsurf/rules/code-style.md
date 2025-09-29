@@ -1,5 +1,7 @@
 ---
 trigger: always_on
+description: 
+globs: 
 ---
 
-- 项目CSS使用：daisyui
+- 项目UI/CSS框架使用：arco design
