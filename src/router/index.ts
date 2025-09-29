@@ -90,7 +90,7 @@ router.beforeEach(async (to, from, next) => {
             }
         }
     } else {
-        if (to.name === "login") {
+        if (to.name === "login" || to.name === "commitVariable") {
             next();
             NProgress.done();
             return;
