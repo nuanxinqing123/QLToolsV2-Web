@@ -39,10 +39,10 @@ from '@/views/dashboard/monitor/components/chat-item.vue';
 
 <script setup>
 import { defineEmits, computed, reactive, ref, watch } from "vue";
-import { bindPanel } from "@/api/variable";
+import { updateEnvPanels } from "@/api/variable";
 import useLoading from "@/hooks/loading";
 import { Message } from "@arco-design/web-vue";
-import { queryAllVariableList } from "@/api/panel";
+import { getPanelList } from "@/api/panel";
 
 const { setLoading } = useLoading(true);
 
@@ -109,7 +109,7 @@ const rules = computed(() => {
 const handleOk = async () => {
   setLoading(true);
   try {
-    await bindPanel({ ...form });
+    await updateEnvPanels({ ...form });
     Message.success("编辑成功");
     handleCancel();
     emit("updateData");
@@ -129,9 +129,7 @@ const handleBeforeOk = async () => {
 // 获取下拉数据
 
 const getData = async () => {
-  const { data } = await queryAllVariableList();
-
-  console.log("datadata", data);
-  renderData.value = data;
+  const { data } = await getPanelList({ page_size: 999 });
+  renderData.value = data.list;
 };
 </script>

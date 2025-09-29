@@ -111,7 +111,7 @@ import '@wangeditor/editor/dist/css/style.css' // 引入 css
 
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
 import { defineEmits, computed, reactive, ref, watch, onBeforeUnmount, shallowRef } from "vue";
-import { addVariable, editVariable } from "@/api/variable";
+import { addEnv, updateEnv } from "@/api/variable";
 import useLoading from "@/hooks/loading";
 import { Message } from "@arco-design/web-vue";
 
@@ -237,10 +237,10 @@ const handleOk = async () => {
     setLoading(true);
     try {
         if (form.ID) {
-            await editVariable({ ...form });
+            await updateEnv({ ...form });
             Message.success("编辑成功");
         } else {
-            await addVariable({ ...form });
+            await addEnv({ ...form });
             Message.success("新增成功");
         }
         handleCancel();

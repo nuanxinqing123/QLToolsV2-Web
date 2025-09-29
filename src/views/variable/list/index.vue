@@ -173,14 +173,6 @@
                         </a-button>
                     </a-space>
                 </a-col>
-                <!-- <a-col :span="8" style="text-align: right">
-                    <a-button>
-                        <template #icon>
-                            <icon-download />
-                        </template>
-                        下载
-                    </a-button>
-                </a-col> -->
             </a-row>
             <a-table
                 v-model:selectedKeys="selectedKeys"
@@ -210,12 +202,6 @@
                             }}
                         </template>
                     </a-table-column>
-                    <!--  <a-table-column title="分隔符" data-index="division" />
-                    <a-table-column
-                        title="匹配正则"
-                        data-index="regex_update"
-                    />-->
-
                     <a-table-column title="创建时间" data-index="CreatedAt" />
                     <a-table-column title="是否启用Key" data-index="enable_key">
                         <template #cell="{ record }">
