@@ -1,27 +1,52 @@
 {
-  "name": "qltoolsv2-web",
-  "private": true,
-  "version": "0.0.0",
-  "type": "module",
-  "scripts": {
-    "dev": "vite",
-    "build": "vue-tsc -b && vite build",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "@tailwindcss/vite": "^4.1.13",
-    "axios": "^1.12.2",
-    "daisyui": "^5.1.25",
-    "pinia": "^3.0.3",
-    "tailwindcss": "^4.1.13",
-    "vue": "^3.5.21",
-    "vue-router": "^4.5.1"
-  },
-  "devDependencies": {
-    "@vitejs/plugin-vue": "^6.0.1",
-    "@vue/tsconfig": "^0.8.1",
-    "typescript": "~5.8.3",
-    "vite": "^7.1.7",
-    "vue-tsc": "^3.0.7"
-  }
+    "name": "arco-design-web",
+    "description": "The front template for Vue3, Simplified in Arco Design Pro",
+    "version": "1.0.0",
+    "private": true,
+    "author": "ma_ying_fa",
+    "license": "MIT",
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build",
+        "preview": "vite preview",
+        "build:dev": "vite build --mode development",
+        "build:pro": "vite build --mode production",
+        "test:unit": "vitest"
+    },
+    "dependencies": {
+        "@arco-design/web-vue": "^2.44.7",
+        "@vueuse/core": "^7.3.0",
+        "@wangeditor/editor": "^5.1.23",
+        "@wangeditor/editor-for-vue": "^5.1.12",
+        "axios": "1.7.4",
+        "dayjs": "^1.10.7",
+        "echarts": "^5.2.2",
+        "lodash": "^4.17.21",
+        "nprogress": "^0.2.0",
+        "pinia": "^2.0.9",
+        "query-string": "^7.0.1",
+        "uuid": "^11.0.2",
+        "vue": "^3.2.16",
+        "vue-echarts": "^6.0.0",
+        "vue-router": "4"
+    },
+    "devDependencies": {
+        "@commitlint/cli": "^11.0.0",
+        "@commitlint/config-conventional": "^12.0.1",
+        "@types/lodash": "^4.14.177",
+        "@types/mockjs": "^1.0.4",
+        "@types/nprogress": "^0.2.0",
+        "@vitejs/plugin-vue": "^1.9.4",
+        "@vitejs/plugin-vue-jsx": "^1.2.0",
+        "@vue/babel-plugin-jsx": "^1.1.1",
+        "less": "^4.1.2",
+        "mockjs": "^1.1.0",
+        "typescript": "^4.5.4",
+        "unplugin-auto-import": "^20.2.0",
+        "unplugin-vue-components": "^29.1.0",
+        "vite": "5.4.6",
+        "vite-plugin-compression": "^0.5.1",
+        "vite-svg-loader": "^3.1.0",
+        "vue-tsc": "^0.30.5"
+    }
 }

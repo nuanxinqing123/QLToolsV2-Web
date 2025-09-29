@@ -1,17 +1,23 @@
 import { createApp } from 'vue'
-import { createPinia } from 'pinia'
+import ArcoVue from '@arco-design/web-vue'
+import ArcoVueIcon from '@arco-design/web-vue/es/icon'
+import globalComponents from '@/components'
 import router from './router'
-import './style.css'
+import store from './store'
+import directive from './directive'
 import App from './App.vue'
+import '@arco-design/web-vue/dist/arco.css'
+import '@/assets/style/global.less'
+import '@/api/interceptor'
+import './mock'
 
-// 创建应用实例
 const app = createApp(App)
 
-// 配置状态管理
-app.use(createPinia())
-
-// 配置路由
+app.use(ArcoVue, {})
+app.use(ArcoVueIcon)
 app.use(router)
+app.use(store)
+app.use(globalComponents)
+app.use(directive)
 
-// 挂载应用
 app.mount('#app')
