@@ -55,7 +55,8 @@
 </template>
 
 <script>
-import axios from "axios";
+import { getOnlineServices, submitVariable, checkCDK } from '@/api/service';
+import { Message } from '@arco-design/web-vue';
 export default {
   name: "HomePage",
   data() {
@@ -83,10 +84,13 @@ export default {
   },
   methods: {
     // 获取信息
-    getInitialData() {
-      axios.get("/api/online/service").then((res) => {
-        this.initialData = res.data
-      })
+    async getInitialData() {
+      try {
+        const { data } = await getOnlineServices()
+        this.initialData = data.list || []
+      } catch (error) {
+        Message.error('获取服务列表失败')
+      }
       // 缓存中获取 KEY
       this.addData.key = localStorage.getItem('cd-key');
 
@@ -95,12 +99,13 @@ export default {
     },
     // 选项变更
     changeSelect(sn) {
-      this.addData.name = this.initialData[sn]["name"]
-      this.remainder = this.initialData[sn]["remainder"]
-      this.tips.is_show = this.initialData[sn]["is_prompt"]
-      this.tips.level = this.initialData[sn]["prompt_level"]
-      this.tips.content = this.initialData[sn]["prompt_content"]
-      this.isKey = this.initialData[sn]["enable_key"]
+      const selectedItem = this.initialData[sn]
+      this.addData.name = sn  // 使用索引作为数据标识
+      this.remainder = selectedItem["available_slots"] || selectedItem["remainder"] || 0
+      this.tips.is_show = selectedItem["is_prompt"]
+      this.tips.level = selectedItem["prompt_level"]
+      this.tips.content = selectedItem["prompt_content"]
+      this.isKey = selectedItem["enable_key"]
 
       // 设置展示 Tips Level
       if (this.tips.level === "info") {
@@ -117,35 +122,45 @@ export default {
       document.getElementById("notice").innerHTML = this.tips.content
     },
     // 提交数据
-    handleSubmit() {
+    async handleSubmit() {
       this.nextDisabled = true
-      axios.post("/api/submit/service", this.addData).then((res) => {
-        // 请求成功
-        if (res["code"] === 2000) {
-          this.$message.success(res.data.msg)
-          // 设置卡密
-          localStorage.setItem('cd-key', this.addData.key)
-          setTimeout(() => {
-            location.reload()
-          }, 1500)
-        } else {
-          this.$message.warning(res.data.msg)
+      try {
+        const selectedItem = this.initialData[this.addData.name]
+        const submitData = {
+          env_id: selectedItem?.id || selectedItem?.ID || this.addData.name,
+          value: this.addData.value,
+          key: this.addData.key,
+          remarks: this.addData.remark
         }
-      })
+        const { data } = await submitVariable(submitData)
+        Message.success(data.message || '提交成功')
+        // 设置卡密
+        if (this.addData.key) {
+          localStorage.setItem('cd-key', this.addData.key)
+        }
+        setTimeout(() => {
+          location.reload()
+        }, 1500)
+      } catch (error) {
+        Message.warning(error.message || '提交失败')
+      }
       this.nextDisabled = false
     },
     // 获取卡密信息
-    getKeyInfo() {
+    async getKeyInfo() {
       let key = localStorage.getItem('cd-key');
       if (!(key === null || key === "")) {
-        // KEY存在，获取KEY信息
-        axios.post("/api/key_check", {"key": key}).then((res) => {
-          if (res["code"] === 2000) {
-            this.keyInfo = "卡密剩余次数:" + res.data["count"]
+        try {
+          // KEY存在，获取KEY信息
+          const { data } = await checkCDK({ key })
+          if (data.valid) {
+            this.keyInfo = "卡密剩余次数:" + data.remaining_uses
           } else {
-            this.$message.warning(res.data.msg)
+            Message.warning(data.message || '卡密无效')
           }
-        })
+        } catch (error) {
+          Message.warning(error.message || '卡密检查失败')
+        }
       }
     }
   },

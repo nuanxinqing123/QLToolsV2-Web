@@ -160,7 +160,6 @@ import { Message } from '@arco-design/web-vue';
 import { getOnlineServices } from '@/api/service';
 import Add from './components/add.vue';
 
-// 大师id
 const generateFormModel = () => {
     return {};
 };
