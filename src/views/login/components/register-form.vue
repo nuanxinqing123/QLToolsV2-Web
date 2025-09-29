@@ -63,6 +63,31 @@
                     </template>
                 </a-input-password>
             </a-form-item>
+            <a-form-item
+                field="captcha_code"
+                :rules="[{ required: true, message: '验证码不能为空' }]"
+                :validate-trigger="['change', 'blur']"
+                hide-label
+            >
+                <a-input
+                    v-model="userInfo.captcha_code"
+                    placeholder="请输入验证码"
+                    style="flex: 1; margin-right: 8px"
+                    @keyup.enter="handleSubmit"
+                >
+                    <template #prefix>
+                        <icon-safe />
+                    </template>
+                </a-input>
+                <div class="captcha-image-wrapper">
+                    <img
+                        v-if="captcha.captcha_base64"
+                        :src="captcha.captcha_base64"
+                        alt="Captcha"
+                        @click="fetchCaptcha"
+                    />
+                </div>
+            </a-form-item>
             <a-space :size="16" direction="vertical">
                 <a-button
                     type="primary"
@@ -81,12 +106,13 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, ref, reactive } from "vue";
+import { defineComponent, ref, reactive, onMounted } from "vue";
 import { useUserStore } from "@/store";
 import useLoading from "@/hooks/loading";
 import { Message } from "@arco-design/web-vue";
 import useFormValidator from "@/hooks/form-validator";
-import { RegisterData } from "@/api/user";
+import { RegisterData, getCaptchaImage } from "@/api/user";
+import type { CaptchaResponse } from "@/api/auth";
 import logoIcon from "@/assets/icons/arco-logo.svg?url";
 import { ValidatedError } from "@arco-design/web-vue/es/form/interface";
 
@@ -100,10 +126,36 @@ export default defineComponent({
             username: "",
             password: "",
             re_password: "",
+            captcha_code: "",
+            captcha_id: "",
         });
 
-        const { emailRules, passwordRules, rePasswordRules } =
-            useFormValidator(userInfo);
+        const { passwordRules } = useFormValidator();
+        const rePasswordRules = [
+            { required: true, message: '请再次输入密码' },
+            {
+                validator: (value: string, callback: (error?: string) => void) => {
+                    if (value !== userInfo.password) {
+                        callback('两次输入的密码不一致');
+                    } else {
+                        callback();
+                    }
+                },
+            },
+        ];
+
+        const captcha = ref<CaptchaResponse>({ captcha_id: "", captcha_base64: "" });
+
+        // 获取验证码
+        const fetchCaptcha = async () => {
+            try {
+                const res = await getCaptchaImage();
+                captcha.value = res.data;
+                userInfo.captcha_id = res.data.captcha_id;
+            } catch (err) {
+                Message.error("获取验证码失败");
+            }
+        };
 
         // 显示登录页
         const callLogin = () => {
@@ -118,12 +170,12 @@ export default defineComponent({
             values,
         }: {
             errors: Record<string, ValidatedError> | undefined;
-            values: RegisterData;
+            values: any;
         }) => {
             if (!errors) {
                 setLoading(true);
                 try {
-                    await userStore.register(values);
+                    await userStore.register(values as RegisterData);
                     callLogin();
                     Message.success("注册成功");
                 } finally {
@@ -132,14 +184,19 @@ export default defineComponent({
             }
         };
 
+        onMounted(() => {
+            fetchCaptcha();
+        });
+
         return {
             logoIcon,
             loading,
             userInfo,
-            emailRules,
+            captcha,
             rePasswordRules,
             passwordRules,
             registerFormRef,
+            fetchCaptcha,
             callLogin,
             handleSubmit,
         };
@@ -149,6 +206,21 @@ export default defineComponent({
 
 <style lang="less" scoped>
 .register-form {
+    .captcha-image-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100px; // 缩小宽度
+        height: 36px; // 与输入框同高
+        cursor: pointer;
+        background-color: var(--color-fill-2);
+        border-radius: var(--border-radius-small);
+
+        img {
+            height: 100%;
+            width: auto;
+        }
+    }
     &-wrapper {
         width: 550px;
         text-align: center;

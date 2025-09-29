@@ -4,149 +4,93 @@
             <img :src="logoIcon" alt="logo" />
             <span>QLToolsV2</span>
         </div>
-        <a-tabs
+        <a-form
+            :model="userInfo"
             size="large"
-            animation
-            default-active-key="account"
-            @change="tabsChange"
+            layout="vertical"
+            @submit="handleSubmit"
         >
-            <a-tab-pane key="account" title="账号密码登录">
-                <a-form
-                    :model="userInfo"
-                    size="large"
-                    layout="vertical"
-                    @submit="handleSubmit"
+            <a-form-item
+                field="userName"
+                :rules="[{ required: true, message: '用户名不能为空' }]"
+                :validate-trigger="['change', 'blur']"
+                hide-label
+            >
+                <a-input
+                    v-model="userInfo.userName"
+                    placeholder="用户名：admin"
+                    @keyup.enter="handleSubmit"
                 >
-                    <a-form-item
-                        field="userName"
-                        :rules="[{ required: true, message: '用户名不能为空' }]"
-                        :validate-trigger="['change', 'blur']"
-                        hide-label
-                    >
-                        <a-input
-                            v-model="userInfo.userName"
-                            placeholder="用户名：admin"
-                            @keyup.enter="handleSubmit"
-                        >
-                            <template #prefix>
-                                <icon-user />
-                            </template>
-                        </a-input>
-                    </a-form-item>
-                    <a-form-item
-                        field="password"
-                        :rules="[{ required: true, message: '密码不能为空' }]"
-                        :validate-trigger="['change', 'blur']"
-                        hide-label
-                    >
-                        <a-input-password
-                            v-model="userInfo.password"
-                            autocomplete="new-password"
-                            placeholder="密码：admin"
-                            allow-clear
-                            @keyup.enter="handleSubmit"
-                        >
-                            <template #prefix>
-                                <icon-lock />
-                            </template>
-                        </a-input-password>
-                    </a-form-item>
-                    <a-space :size="16" direction="vertical">
-                        <div class="login-form-password-actions">
-                            <a-checkbox v-model="rememberPassword">
-                                自动登录
-                            </a-checkbox>
-                            <!-- <a-link @click="callForgotPassword">
-                                忘记密码
-                            </a-link> -->
-                        </div>
-                        <a-button
-                            type="primary"
-                            html-type="submit"
-                            long
-                            :loading="loading"
-                        >
-                            登录
-                        </a-button>
-                        <a-button type="outline" long @click="callRegister">
-                            注册账号
-                        </a-button>
-                    </a-space>
-                </a-form>
-            </a-tab-pane>
-            <a-tab-pane v-if="false" key="phone" title="手机号登录">
-                <a-form
-                    ref="phoneLoginRef"
-                    :model="phoneLogin"
-                    size="large"
-                    layout="vertical"
-                    @submit="handleSubmit"
+                    <template #prefix>
+                        <icon-user />
+                    </template>
+                </a-input>
+            </a-form-item>
+            <a-form-item
+                field="password"
+                :rules="[{ required: true, message: '密码不能为空' }]"
+                :validate-trigger="['change', 'blur']"
+                hide-label
+            >
+                <a-input-password
+                    v-model="userInfo.password"
+                    autocomplete="new-password"
+                    placeholder="密码：admin"
+                    allow-clear
+                    @keyup.enter="handleSubmit"
                 >
-                    <a-form-item
-                        field="phone"
-                        :rules="phoneRules"
-                        :validate-trigger="['change', 'blur']"
-                        hide-label
-                    >
-                        <a-input
-                            v-model="phoneLogin.phone"
-                            placeholder="手机号"
-                            style="margin-right: 8px"
-                            @keyup.enter="handleSubmit"
-                        >
-                            <template #prefix>
-                                <icon-phone />
-                            </template>
-                        </a-input>
-                        <a-button
-                            type="outline"
-                            :disabled="waiting"
-                            @click="sendPhoneCode"
-                        >
-                            {{ waiting ? `${seconds}秒后发送` : "发送验证码" }}
-                        </a-button>
-                    </a-form-item>
-                    <a-form-item
-                        field="authCode"
-                        :rules="[{ required: true, message: '验证码不能为空' }]"
-                        :validate-trigger="['change', 'blur']"
-                        hide-label
-                    >
-                        <a-input
-                            v-model="phoneLogin.authCode"
-                            placeholder="短信验证码"
-                            allow-clear
-                            @keyup.enter="handleSubmit"
-                        >
-                            <template #prefix>
-                                <icon-safe />
-                            </template>
-                        </a-input>
-                    </a-form-item>
-                    <a-space :size="16" direction="vertical">
-                        <div class="login-form-password-actions">
-                            <a-checkbox v-model="rememberPassword">
-                                自动登录
-                            </a-checkbox>
-                            <a-link @click="callForgotPassword">
-                                忘记密码
-                            </a-link>
-                        </div>
-                        <a-button
-                            type="primary"
-                            html-type="submit"
-                            long
-                            :loading="loading"
-                        >
-                            登录
-                        </a-button>
-                        <a-button type="outline" long @click="callRegister">
-                            注册账号
-                        </a-button>
-                    </a-space>
-                </a-form>
-            </a-tab-pane>
-        </a-tabs>
+                    <template #prefix>
+                        <icon-lock />
+                    </template>
+                </a-input-password>
+            </a-form-item>
+            <a-form-item
+                field="captcha_code"
+                :rules="[{ required: true, message: '验证码不能为空' }]"
+                :validate-trigger="['change', 'blur']"
+                hide-label
+            >
+                <a-input
+                    v-model="userInfo.captcha_code"
+                    placeholder="请输入验证码"
+                    style="flex: 1; margin-right: 8px"
+                    @keyup.enter="handleSubmit"
+                >
+                    <template #prefix>
+                        <icon-safe />
+                    </template>
+                </a-input>
+                <div class="captcha-image-wrapper">
+                    <img
+                        v-if="captcha.captcha_base64"
+                        :src="captcha.captcha_base64"
+                        alt="Captcha"
+                        @click="fetchCaptcha"
+                    />
+                </div>
+            </a-form-item>
+            <a-space :size="16" direction="vertical">
+                <div class="login-form-password-actions">
+                    <a-checkbox v-model="rememberPassword">
+                        自动登录
+                    </a-checkbox>
+                    <!-- <a-link @click="callForgotPassword">
+                        忘记密码
+                    </a-link> -->
+                </div>
+                <a-button
+                    type="primary"
+                    html-type="submit"
+                    long
+                    :loading="loading"
+                >
+                    登录
+                </a-button>
+                <a-button type="outline" long @click="callRegister">
+                    注册账号
+                </a-button>
+            </a-space>
+        </a-form>
     </div>
 </template>
 
@@ -157,50 +101,34 @@ import { Message } from "@arco-design/web-vue";
 import { ValidatedError } from "@arco-design/web-vue/es/form/interface";
 import { useUserStore } from "@/store";
 import useLoading from "@/hooks/loading";
-import { LoginData, PhoneLoginData } from "@/api/user";
+import { LoginData, getCaptchaImage } from "@/api/user";
+import type { CaptchaResponse } from "@/api/auth";
 import logoIcon from "@/assets/icons/arco-logo.svg?url";
-import useCountDown from "@/hooks/countdown";
-import useFormValidator from "@/hooks/form-validator";
-import { sendPhoneAuthCode } from "@/api/send-message";
 
 const USER_NAME = "username";
 const PASS_WORD = "remember";
 export default defineComponent({
     emits: ["callRegister", "callForgotPassword"],
     setup(props, context) {
-        // 标签页
-        const loginMode = ref("account");
-        const tabsChange = (value: string) => {
-            loginMode.value = value;
-        };
-
-        // 表单页面
-        const phoneLoginRef = ref(null);
-        const { phoneRules } = useFormValidator();
         const rememberPassword = ref(true);
         const userInfo = reactive({
             userName: "",
             password: "",
-        });
-        const phoneLogin = reactive({
-            phone: "18888888888",
-            authCode: "",
+            captcha_code: "",
+            captcha_id: "",
         });
 
-        // 发送短信验证码
-        const { waiting, seconds, countDown } = useCountDown();
-        const sendPhoneCode = () => {
-            const target = phoneLoginRef.value as any;
-            target.validateField(
-                "phone",
-                async (phoneError: ValidatedError) => {
-                    if (!phoneError) {
-                        countDown();
-                        await sendPhoneAuthCode({ phone: phoneLogin.phone });
-                        Message.success("发送成功");
-                    }
-                }
-            );
+        const captcha = ref<CaptchaResponse>({ captcha_id: "", captcha_base64: "" });
+
+        // 获取验证码
+        const fetchCaptcha = async () => {
+            try {
+                const res = await getCaptchaImage();
+                captcha.value = res.data;
+                userInfo.captcha_id = res.data.captcha_id;
+            } catch (err) {
+                Message.error("获取验证码失败");
+            }
         };
 
         // 记住密码
@@ -223,16 +151,12 @@ export default defineComponent({
             values,
         }: {
             errors: Record<string, ValidatedError> | undefined;
-            values: LoginData | PhoneLoginData;
+            values: LoginData;
         }) => {
             if (!errors) {
                 setLoading(true);
                 try {
-                    if (loginMode.value === "account") {
-                        await userStore.login(values as LoginData);
-                    } else {
-                        await userStore.phoneLogin(values as PhoneLoginData);
-                    }
+                    await userStore.login(values as LoginData);
                     savePassword();
                     const { redirect, ...othersQuery } =
                         router.currentRoute.value.query;
@@ -260,6 +184,7 @@ export default defineComponent({
         };
 
         onMounted(() => {
+            fetchCaptcha(); // 获取验证码
             const username = localStorage.getItem(USER_NAME);
             const password = localStorage.getItem(PASS_WORD);
             if (username && password) {
@@ -271,17 +196,11 @@ export default defineComponent({
 
         return {
             logoIcon,
-            waiting,
-            seconds,
             loading,
-            loginMode,
             userInfo,
-            phoneLogin,
-            phoneRules,
-            phoneLoginRef,
+            captcha,
             rememberPassword,
-            sendPhoneCode,
-            tabsChange,
+            fetchCaptcha,
             callRegister,
             callForgotPassword,
             handleSubmit,
@@ -295,6 +214,22 @@ export default defineComponent({
     &-wrapper {
         width: 550px;
         text-align: center;
+    }
+
+    .captcha-image-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100px; // 缩小宽度
+        height: 36px; // 与输入框同高
+        cursor: pointer;
+        background-color: var(--color-fill-2);
+        border-radius: var(--border-radius-small);
+
+        img {
+            height: 100%;
+            width: auto;
+        }
     }
 
     &-title {

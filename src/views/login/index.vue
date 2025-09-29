@@ -10,14 +10,9 @@
         <LoginForm
           v-if="showPage === PageEnum.Login"
           @callRegister="callRegister"
-          @callForgotPassword="callForgotPassword"
         />
         <RegisterForm
           v-else-if="showPage === PageEnum.Register"
-          @callLogin="callLogin"
-        />
-        <ForgotPasswordForm
-          v-else-if="showPage === PageEnum.ForgotPassword"
           @callLogin="callLogin"
         />
       </div>
@@ -35,19 +30,16 @@ import logoIcon from '@/assets/icons/arco-logo.svg?url';
 import LoginBanner from './components/banner.vue';
 import LoginForm from './components/login-form.vue';
 import RegisterForm from './components/register-form.vue';
-import ForgotPasswordForm from './components/forgot-password-form.vue';
 
 enum PageEnum {
   Login,
   Register,
-  ForgotPassword,
 }
 export default defineComponent({
   components: {
     LoginBanner,
     LoginForm,
     RegisterForm,
-    ForgotPasswordForm,
     Footer,
   },
   setup() {
@@ -58,9 +50,6 @@ export default defineComponent({
     const callRegister = () => {
       showPage.value = PageEnum.Register;
     };
-    const callForgotPassword = () => {
-      showPage.value = PageEnum.ForgotPassword;
-    };
 
     return {
       showPage,
@@ -68,7 +57,6 @@ export default defineComponent({
       PageEnum,
       callLogin,
       callRegister,
-      callForgotPassword,
     };
   },
 });

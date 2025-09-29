@@ -12,33 +12,6 @@
             </a-space>
         </div>
         <ul class="right-side">
-            <!-- <li>
-                <a-tooltip content="消息通知">
-                    <div class="message-box-trigger">
-                        <a-badge :count="9" dot>
-                            <a-button
-                                class="nav-btn"
-                                type="outline"
-                                :shape="'circle'"
-                                @click="setPopoverVisible"
-                            >
-                                <icon-notification />
-                            </a-button>
-                        </a-badge>
-                    </div>
-                </a-tooltip>
-                <a-popover
-                    trigger="click"
-                    :arrow-style="{ display: 'none' }"
-                    :content-style="{ padding: 0, width: '412px' }"
-                    content-class="message-popover"
-                >
-                    <div ref="refBtn" class="ref-btn"></div>
-                    <template #content>
-                        <message-box />
-                    </template>
-                </a-popover>
-            </li> -->
             <li>
                 <a-tooltip
                     :content="
@@ -88,24 +61,6 @@
                         <IconUser v-else />
                     </a-avatar>
                     <template #content>
-                        <!-- <a-doption>
-                            <a-space @click="switchRoles">
-                                <icon-tag />
-                                <span> 切换角色 </span>
-                            </a-space>
-                        </a-doption> -->
-                        <!-- <a-doption>
-                            <a-space @click="$router.push({ name: 'info' })">
-                                <icon-user />
-                                <span> 用户中心 </span>
-                            </a-space>
-                        </a-doption>
-                        <a-doption>
-                            <a-space @click="$router.push({ name: 'setting' })">
-                                <icon-settings />
-                                <span> 用户设置 </span>
-                            </a-space>
-                        </a-doption> -->
                         <a-doption v-if="getToken() !== '110'">
                             <a-space @click="handleLogout">
                                 <icon-export />
