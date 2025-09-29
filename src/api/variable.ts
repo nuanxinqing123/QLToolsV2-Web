@@ -165,9 +165,5 @@ export function getEnvPanels(envId: number) {
   return axios.get<GetEnvPanelsResponse>(`/api/env/panels/${envId}`)
 }
 
-// 兼容旧版本的函数名
-export const queryVariableList = getEnvList
-export const addVariable = addEnv
-export const editVariable = updateEnv
-export const deleteVariable = deleteEnv
-export const bindPanel = updateEnvPanels
+// 已移除兼容性别名，请使用新的函数名：
+// getEnvList, addEnv, updateEnv, deleteEnv, updateEnvPanels

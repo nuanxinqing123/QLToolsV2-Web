@@ -115,9 +115,5 @@ export function deleteCDK(id: number) {
   return axios.delete<DeleteCDKResponse>(`/api/cdk/${id}`)
 }
 
-// 兼容旧版本的函数名
-export const queryVariableList = getCDKList
-export const addVariable = addCDK
-export const editVariable = updateCDK
-export const deleteVariable = deleteCDK
-export const batchAdd = addCDKBatch
+// 已移除兼容性别名，请使用新的函数名：
+// getCDKList, addCDK, updateCDK, deleteCDK, addCDKBatch

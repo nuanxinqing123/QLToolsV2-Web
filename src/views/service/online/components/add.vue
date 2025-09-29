@@ -35,7 +35,7 @@
 import { defineEmits, computed, reactive, ref, watch } from 'vue';
 import useLoading from '@/hooks/loading';
 import { Message } from '@arco-design/web-vue';
-import { submitService } from '@/api/service';
+import { submitVariable } from '@/api/service';
 
 const { setLoading } = useLoading(true);
 
@@ -125,10 +125,10 @@ const handleOk = async () => {
     setLoading(true);
     try {
         if (form.ID) {
-            await submitService({ ...form });
+            await submitVariable({ ...form });
             Message.success('编辑成功');
         } else {
-            await submitService({ ...form });
+            await submitVariable({ ...form });
             Message.success('新增成功');
         }
         handleCancel();

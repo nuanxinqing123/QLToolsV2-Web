@@ -45,7 +45,7 @@ import QuickOperation from "./components/quick-operation.vue";
 import Announcement from "./components/announcement.vue";
 import Carousel from "./components/carousel.vue";
 import Docs from "./components/docs.vue";
-import { onlineService } from "@/api/home";
+import { getOnlineServices } from "@/api/home";
 export default defineComponent({
     components: {
         Banner,
@@ -60,7 +60,7 @@ export default defineComponent({
         Docs,
     },
     setup() {
-        onlineService();
+        getOnlineServices();
     },
 });
 </script>

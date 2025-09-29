@@ -154,11 +154,11 @@
 import { defineComponent, ref, reactive } from "vue";
 import useLoading from "@/hooks/loading";
 import {
-    queryVariableList,
-    PolicyRecord,
-    PolicyParams,
-    deleteVariable,
-    batchOperation,
+    getCDKList,
+    deleteCDK,
+    toggleCDKStatus,
+    type CDKInfo,
+    type CDKListParams,
 } from "@/api/cdkey";
 import pictureIcon from "@/assets/icons/picture.svg?url";
 import horizontalVideoIcon from "@/assets/icons/video-horizontal.svg?url";
@@ -187,7 +187,7 @@ export default defineComponent({
     },
     setup() {
         const { loading, setLoading } = useLoading(true);
-        const renderData = ref<PolicyRecord[]>([]);
+        const renderData = ref<CDKInfo[]>([]);
         const formModel = ref(generateFormModel());
         const basePagination: any = {
             pageSize: 20,
@@ -208,18 +208,18 @@ export default defineComponent({
         ) => {
             setLoading(true);
             try {
-                const { data } = await queryVariableList({
+                const { data } = await getCDKList({
                     page: params.current,
-                    size: params.pageSize,
+                    page_size: params.pageSize,
                 });
-                renderData.value = data.data.map((item: any) => {
+                renderData.value = data.list.map((item: any) => {
                     return {
                         id: item.ID,
                         ...item,
                         CreatedAt: dateToDateStr(item.CreatedAt),
                     };
                 });
-                pagination.total = data.totals;
+                pagination.total = data.total;
             } catch (err) {
                 // you can report use errorHandler or other
             } finally {
@@ -231,7 +231,7 @@ export default defineComponent({
             fetchData({
                 ...basePagination,
                 ...formModel.value,
-            } as unknown as PolicyParams);
+            } as unknown as CDKListParams);
         };
         const onPageChange = (current: number) => {
             pagination.current = current;
@@ -278,9 +278,7 @@ export default defineComponent({
         // 删除
         const goDelete = async (data: any) => {
             try {
-                await deleteVariable({
-                    ids: [data.id],
-                });
+                await deleteCDK(data.id);
                 updateData();
                 Message.success("删除成功");
             } catch (err) {
@@ -290,9 +288,10 @@ export default defineComponent({
         // 批量删除
         const batchDelete = async () => {
             try {
-                await deleteVariable({
-                    ids: selectedKeys.value,
-                });
+                // 批量删除需要逐个调用
+                for (const id of selectedKeys.value) {
+                    await deleteCDK(id);
+                }
                 updateData();
                 Message.success("批量删除成功");
                 selectedKeys.value = [];
@@ -303,10 +302,10 @@ export default defineComponent({
         // 批量启用
         const batchEnable = async () => {
             try {
-                await batchOperation({
-                    ids: selectedKeys.value,
-                    is_enable: true,
-                });
+                // 批量启用需要逐个调用
+                for (const id of selectedKeys.value) {
+                    await toggleCDKStatus({ id, is_enable: true });
+                }
                 updateData();
                 Message.success("批量启用成功");
                 selectedKeys.value = [];
@@ -317,10 +316,10 @@ export default defineComponent({
         // 批量禁用
         const batchDisable = async () => {
             try {
-                await batchOperation({
-                    ids: selectedKeys.value,
-                    is_enable: false,
-                });
+                // 批量禁用需要逐个调用
+                for (const id of selectedKeys.value) {
+                    await toggleCDKStatus({ id, is_enable: false });
+                }
                 updateData();
                 Message.success("批量禁用成功");
                 selectedKeys.value = [];

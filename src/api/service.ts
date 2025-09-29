@@ -82,6 +82,5 @@ export function calculateAvailableSlots(envId: number) {
   return axios.get<CalculateAvailableSlotsResponse>(`/api/open/slots/${envId}`)
 }
 
-// 兼容旧版本的函数名
-export const submitService = submitVariable
-export const onlineService = getOnlineServices
+// 已移除兼容性别名，请使用新的函数名：
+// getOnlineServices, submitVariable, checkCDK, calculateAvailableSlots

@@ -157,7 +157,7 @@
 import { defineComponent, ref, reactive } from 'vue';
 import useLoading from '@/hooks/loading';
 import { Message } from '@arco-design/web-vue';
-import { onlineService } from '@/api/service';
+import { getOnlineServices } from '@/api/service';
 import Add from './components/add.vue';
 
 // 大师id
@@ -186,7 +186,7 @@ const fetchData = async (
 ) => {
     setLoading(true);
     try {
-        const { data } = await onlineService({
+        const { data } = await getOnlineServices({
             page: params.current,
             size: params.pageSize,
             ...formModel.value,

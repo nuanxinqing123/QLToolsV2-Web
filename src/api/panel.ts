@@ -151,10 +151,5 @@ export function refreshPanelToken(data: RefreshPanelTokenRequest) {
   return axios.post<RefreshPanelTokenResponse>('/api/panel/refresh-token', data)
 }
 
-// 兼容旧版本的函数名
-export const queryVariableList = getPanelList
-export const queryAllVariableList = getPanelList
-export const addVariable = addPanel
-export const editVariable = updatePanel
-export const deleteVariable = deletePanel
-export const refreshToken = refreshPanelToken
+// 已移除兼容性别名，请使用新的函数名：
+// getPanelList, addPanel, updatePanel, deletePanel, refreshPanelToken

@@ -29,7 +29,7 @@
 
 <script setup>
 import { defineEmits, computed, reactive, ref, watch } from 'vue';
-import { addVariable, editVariable } from '@/api/cdkey';
+import { addCDK, updateCDK } from '@/api/cdkey';
 import useLoading from '@/hooks/loading';
 import { Message } from '@arco-design/web-vue';
 
@@ -121,10 +121,10 @@ const handleOk = async () => {
     setLoading(true);
     try {
         if (form.ID) {
-            await editVariable({ ...form });
+            await updateCDK({ id: form.ID, ...form });
             Message.success('编辑成功');
         } else {
-            await addVariable({ ...form });
+            await addCDK({ ...form });
             Message.success('新增成功');
         }
         handleCancel();

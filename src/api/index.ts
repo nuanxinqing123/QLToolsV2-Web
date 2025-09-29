@@ -54,7 +54,7 @@ export { VisualizationAPI }
 // HTTP拦截器配置
 export * from './interceptor'
 
-// 为了向后兼容，也导出一些常用的函数
+// 直接导出新的API函数，不再提供兼容性别名
 export {
   // 认证相关
   getCaptcha,
@@ -63,15 +63,6 @@ export {
   logout as authLogout,
   refreshToken
 } from './auth'
-
-export {
-  // 用户相关（兼容旧版本）
-  login,
-  register,
-  logout,
-  getUserInfo,
-  getCaptchaImage
-} from './user'
 
 export {
   // CDK管理
