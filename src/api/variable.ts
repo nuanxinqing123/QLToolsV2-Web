@@ -164,6 +164,3 @@ export function updateEnvPanels(data: UpdateEnvPanelsRequest) {
 export function getEnvPanels(envId: number) {
   return axios.get<GetEnvPanelsResponse>(`/api/env/panels/${envId}`)
 }
-
-// 已移除兼容性别名，请使用新的函数名：
-// getEnvList, addEnv, updateEnv, deleteEnv, updateEnvPanels
