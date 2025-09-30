@@ -243,11 +243,17 @@ export default defineComponent({
             showCheckedAll: true,
             onlyCurrent: false,
         });
-        // 删除
+        // 删除单个卡密
         const goDelete = async (data: any) => {
             try {
                 await deleteCDK(data.id);
-                updateData();
+                // 从表格中直接删除这条记录
+                const index = renderData.value.findIndex(item => item.id === data.id);
+                if (index !== -1) {
+                    renderData.value.splice(index, 1);
+                    // 更新总数
+                    pagination.total -= 1;
+                }
                 Message.success("删除成功");
             } catch (err) {
                 // you can report use errorHandler or other
@@ -260,6 +266,7 @@ export default defineComponent({
                 for (const id of selectedKeys.value) {
                     await deleteCDK(id);
                 }
+                // 批量删除后重新请求整个列表数据
                 updateData();
                 Message.success("批量删除成功");
                 selectedKeys.value = [];

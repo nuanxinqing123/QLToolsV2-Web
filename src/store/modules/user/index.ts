@@ -82,10 +82,6 @@ export const useUserStore = defineStore("user", {
         // 获取用户的信息
         async info() {
             const res = await getUserInfo();
-            // if (!res.data.avatar) {
-            //     res.data.avatar = boyAvatar;
-            // }
-            // res.data.role = RoleEnum.All;
             this.setInfo(res.data);
         },
 
