@@ -1,12 +1,3 @@
-import { log } from 'console'; import { log } from 'console'; import chatItemVue
-from '@/views/dashboard/monitor/components/chat-item.vue';
-<!--
- * @Descripttion: Descripttion
- * @Author: LiLei
- * @Date: 2024-04-26 10:45:33
- * @LastEditors: LiLei
- * @LastEditTime: 2024-05-11 18:39:38
--->
 <template>
   <a-modal
     v-model:visible="visibleValue"
@@ -25,7 +16,7 @@ from '@/views/dashboard/monitor/components/chat-item.vue';
           allow-clear
         >
           <a-option
-            :value="item.ID"
+            :value="item.id"
             v-for="(item, index) in renderData"
             :key="index"
           >
@@ -39,7 +30,7 @@ from '@/views/dashboard/monitor/components/chat-item.vue';
 
 <script setup>
 import { defineEmits, computed, reactive, ref, watch } from "vue";
-import { updateEnvPanels } from "@/api/variable";
+import { updateEnvPanels, getEnvPanels } from "@/api/variable";
 import useLoading from "@/hooks/loading";
 import { Message } from "@arco-design/web-vue";
 import { getPanelList } from "@/api/panel";
@@ -67,13 +58,19 @@ const form = reactive({
 // 监听popData变化
 watch(
   () => props.popData,
-  (newVal, oldVal) => {
+  async (newVal, oldVal) => {
     if (newVal) {
-      if (newVal.ID) {
-        form.env_id = newVal.ID;
-        const panels = newVal.panels || [];
-        form.panel_ids = panels.map((item) => item.ID);
-        getData();
+      if (newVal.id) {
+        form.env_id = newVal.id;
+        // 获取面板列表
+        await getData();
+        // 获取已绑定的面板
+        try {
+          const { data } = await getEnvPanels(newVal.id);
+          form.panel_ids = data.panel_ids || [];
+        } catch (err) {
+          form.panel_ids = [];
+        }
       }
     }
   },

@@ -1,17 +1,3 @@
-<!--
- * @Descripttion: Descripttion
- * @Author: LiLei
- * @Date: 2024-04-26 09:22:54
- * @LastEditors: LiLei
- * @LastEditTime: 2024-05-11 18:38:17
--->
-<!--
- * @Descripttion: Descripttion
- * @Author: LiLei
- * @Date: 2024-04-26 09:22:54
- * @LastEditors: LiLei
- * @LastEditTime: 2024-04-26 16:38:08
--->
 <template>
     <div class="container">
         <Create
@@ -186,20 +172,14 @@
                 @pageSizeChange="onPageSizeChange"
             >
                 <template #columns>
-                    <a-table-column title="ID" data-index="ID" />
+                    <a-table-column title="ID" data-index="id" />
                     <a-table-column title="名称" data-index="name" />
                     <a-table-column title="备注" data-index="remarks" />
                     <a-table-column title="负载数量" data-index="quantity" />
                     <!-- <a-table-column title="匹配正则" data-index="regex" />-->
                     <a-table-column title="模式" data-index="mode">
                         <template #cell="{ record }">
-                            {{
-                                record.mode === 1
-                                    ? "新建"
-                                    : record.mode === 2
-                                    ? "合并"
-                                    : "更新"
-                            }}
+                            {{ record.mode === 1 ? "新建" : "更新" }}
                         </template>
                     </a-table-column>
                     <a-table-column title="创建时间" data-index="CreatedAt" />
@@ -363,11 +343,11 @@ export default defineComponent({
                     page: params.page || params.current,
                     page_size: params.pageSize || params.pageSize,
                 });
+                // API 返回的数据已经是小写字段，直接使用并格式化时间
                 renderData.value = data.list.map((item: any) => {
                     return {
-                        id: item.ID,
                         ...item,
-                        CreatedAt: dateToDateStr(item.CreatedAt),
+                        CreatedAt: dateToDateStr(item.created_at),
                     };
                 });
                 pagination.total = data.total;

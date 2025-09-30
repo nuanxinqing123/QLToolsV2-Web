@@ -1,10 +1,3 @@
-<!--
- * @Descripttion: Descripttion
- * @Author: LiLei
- * @Date: 2024-04-26 10:45:33
- * @LastEditors: LiLei
- * @LastEditTime: 2024-05-11 16:53:26
--->
 <template>
     <a-modal
         v-model:visible="visibleValue"
@@ -26,6 +19,13 @@
                     placeholder="请输入负载数量（填写负数则不限制数量）"
                 />
             </a-form-item>
+            <a-form-item field="cdk_limit" label="单次消耗卡密额度">
+                <a-input-number
+                    v-model="form.cdk_limit"
+                    placeholder="请输入单次消耗卡密额度"
+                    :min="0"
+                />
+            </a-form-item>
             <a-form-item field="regex" label="匹配正则">
                 <a-input v-model="form.regex" placeholder="请输入匹配正则" />
             </a-form-item>
@@ -36,12 +36,8 @@
                     allow-clear
                 >
                     <a-option :value="1">新建模式</a-option>
-                    <a-option :value="2">合并模式</a-option>
                     <a-option :value="3">更新模式</a-option>
                 </a-select>
-            </a-form-item>
-            <a-form-item v-if="form.mode === 2" field="division" label="分隔符">
-                <a-input v-model="form.division" placeholder="请输入分隔符" />
             </a-form-item>
             <a-form-item
                 v-if="form.mode === 3"
@@ -58,6 +54,9 @@
             </a-form-item>
             <a-form-item field="is_enable" label="是否启用">
                 <a-switch v-model="form.is_enable" />
+            </a-form-item>
+            <a-form-item field="is_auto_env_enable" label="是否自动启用提交的变量">
+                <a-switch v-model="form.is_auto_env_enable" />
             </a-form-item>
             <a-form-item field="is_prompt" label="是否提示">
                 <a-switch v-model="form.is_prompt" />
@@ -134,12 +133,13 @@ const form = reactive({
     name: "",
     remarks: "",
     quantity: 1,
+    cdk_limit: 0,
     regex: "",
     mode: 1,
-    division: "",
     regex_update: "",
     enable_key: false,
     is_enable: false,
+    is_auto_env_enable: false,
     is_prompt: false,
     prompt_level: "info",
     prompt_content: "",
@@ -150,18 +150,19 @@ watch(
     () => props.popData,
     (newVal, oldVal) => {
         if (newVal) {
-            if (newVal.ID) {
+            if (newVal.id) {
                 title.value = "编辑变量";
                 form.name = newVal.name || "";
                 form.remarks = newVal.remarks || "";
                 form.quantity = newVal.quantity || 1;
+                form.cdk_limit = newVal.cdk_limit || 0;
                 form.regex = newVal.regex || "";
                 form.mode = newVal.mode || 1;
-                form.division = newVal.division || "";
                 form.regex_update = newVal.regex_update || "";
                 form.enable_key = newVal.enable_key;
                 form.is_enable = newVal.is_enable;
-                form.ID = newVal.ID;
+                form.is_auto_env_enable = newVal.is_auto_env_enable || false;
+                form.id = newVal.id;
                 form.is_prompt = newVal.is_prompt || false;
                 form.prompt_level = newVal.prompt_level || "";
                 form.prompt_content = newVal.prompt_content || "";
@@ -170,16 +171,17 @@ watch(
                 form.name = "";
                 form.remarks = "";
                 form.quantity = 1;
+                form.cdk_limit = 0;
                 form.regex = "";
                 form.mode = 1;
-                form.division = "";
                 form.regex_update = "";
                 form.enable_key = false;
                 form.is_enable = false;
+                form.is_auto_env_enable = false;
                 form.is_prompt = false;
                 form.prompt_level = "info";
                 form.prompt_content = "";
-                delete form.ID;
+                delete form.id;
             }
         }
     },
@@ -225,6 +227,12 @@ const rules = computed(() => {
                 },
             },
         ],
+        cdk_limit: [
+            {
+                required: true,
+                message: "请输入单次消耗卡密额度",
+            },
+        ],
         mode: [
             {
                 required: true,
@@ -236,7 +244,7 @@ const rules = computed(() => {
 const handleOk = async () => {
     setLoading(true);
     try {
-        if (form.ID) {
+        if (form.id) {
             await updateEnv({ ...form });
             Message.success("编辑成功");
         } else {

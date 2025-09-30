@@ -2,103 +2,103 @@ import axios from 'axios'
 
 // 环境变量管理相关接口类型定义
 export interface EnvInfo {
-  id: number
-  name: string
-  mode: number
-  quantity: number
-  cdk_limit: number
-  enable_key: boolean
-  is_enable: boolean
-  is_auto_env_enable: boolean
-  is_prompt: boolean
-  prompt_content: string
-  prompt_level: string
-  regex: string
-  regex_update: string
-  remarks: string
-  created_at: string
-  updated_at: string
+  id: number // 环境变量ID
+  name: string // 变量名称
+  mode: number // 模式：1-新建，2-合并，3-更新
+  quantity: number // 负载数量
+  cdk_limit: number // 单次消耗卡密额度
+  enable_key: boolean // 是否启用KEY
+  is_enable: boolean // 是否启用
+  is_auto_env_enable: boolean // 是否自动启用提交的变量
+  is_prompt: boolean // 是否提示
+  prompt_content: string // 提示内容
+  prompt_level: string // 提示等级
+  regex: string // 匹配正则
+  regex_update: string // 匹配正则[更新]
+  remarks: string // 备注
+  created_at: string // 创建时间
+  updated_at: string // 更新时间
 }
 
 export interface EnvListParams {
-  page?: number
-  page_size?: number
-  name?: string
-  is_enable?: boolean
-  mode?: number
+  page?: number // 页码
+  page_size?: number // 每页数量
+  name?: string // 变量名称（模糊搜索）
+  is_enable?: boolean // 是否启用
+  mode?: number // 模式筛选
 }
 
 export interface EnvListResponse {
-  list: EnvInfo[]
-  total: number
+  list: EnvInfo[] // 环境变量列表
+  total: number // 总数
 }
 
 export interface AddEnvRequest {
-  name: string
-  mode: number
-  quantity: number
-  cdk_limit: number
-  enable_key?: boolean
-  is_auto_env_enable?: boolean
-  is_prompt?: boolean
-  prompt_content?: string
-  prompt_level?: string
-  regex?: string
-  regex_update?: string
-  remarks?: string
+  name: string // 变量名称
+  mode: number // 模式
+  quantity: number // 负载数量
+  cdk_limit: number // 单次消耗卡密额度
+  enable_key?: boolean // 是否启用KEY
+  is_auto_env_enable?: boolean // 是否自动启用提交的变量
+  is_prompt?: boolean // 是否提示
+  prompt_content?: string // 提示内容
+  prompt_level?: string // 提示等级
+  regex?: string // 匹配正则
+  regex_update?: string // 匹配正则[更新]
+  remarks?: string // 备注
 }
 
 export interface AddEnvResponse {
-  id: number
-  message: string
+  id: number // 环境变量ID
+  message: string // 消息
 }
 
 export interface UpdateEnvRequest {
-  id: number
-  name: string
-  mode: number
-  quantity: number
-  cdk_limit: number
-  enable_key?: boolean
-  is_enable?: boolean
-  is_auto_env_enable?: boolean
-  is_prompt?: boolean
-  prompt_content?: string
-  prompt_level?: string
-  regex?: string
-  regex_update?: string
-  remarks?: string
+  id: number // 环境变量ID
+  name: string // 变量名称
+  mode: number // 模式
+  quantity: number // 负载数量
+  cdk_limit: number // 单次消耗卡密额度
+  enable_key?: boolean // 是否启用KEY
+  is_enable?: boolean // 是否启用
+  is_auto_env_enable?: boolean // 是否自动启用提交的变量
+  is_prompt?: boolean // 是否提示
+  prompt_content?: string // 提示内容
+  prompt_level?: string // 提示等级
+  regex?: string // 匹配正则
+  regex_update?: string // 匹配正则[更新]
+  remarks?: string // 备注
 }
 
 export interface UpdateEnvResponse {
-  message: string
+  message: string // 消息
 }
 
 export interface ToggleEnvStatusRequest {
-  id: number
-  is_enable: boolean
+  id: number // 环境变量ID
+  is_enable: boolean // 是否启用
 }
 
 export interface ToggleEnvStatusResponse {
-  message: string
+  message: string // 消息
 }
 
 export interface DeleteEnvResponse {
-  code: number
+  code: number // 状态码
 }
 
 export interface UpdateEnvPanelsRequest {
-  env_id: number
-  panel_ids: number[]
+  env_id: number // 环境变量ID
+  panel_ids: number[] // 面板ID列表（空数组表示解绑所有面板）
 }
 
 export interface UpdateEnvPanelsResponse {
-  message: string
+  message: string // 消息
 }
 
 export interface GetEnvPanelsResponse {
-  env_id: number
-  panel_ids: number[]
+  env_id: number // 环境变量ID
+  panel_ids: number[] // 关联的面板ID列表
 }
 
 /**
