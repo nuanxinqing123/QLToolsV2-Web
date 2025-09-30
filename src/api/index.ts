@@ -33,24 +33,6 @@ export { ServiceAPI }
 import * as DashboardAPI from './dashboard'
 export { DashboardAPI }
 
-import * as HomeAPI from './home'
-export { HomeAPI }
-
-import * as ListAPI from './list'
-export { ListAPI }
-
-import * as MessageAPI from './message'
-export { MessageAPI }
-
-import * as SendMessageAPI from './send-message'
-export { SendMessageAPI }
-
-import * as UserCenterAPI from './user-center'
-export { UserCenterAPI }
-
-import * as VisualizationAPI from './visualization'
-export { VisualizationAPI }
-
 // HTTP拦截器配置
 export * from './interceptor'
 
