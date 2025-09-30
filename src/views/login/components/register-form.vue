@@ -72,21 +72,20 @@
                 <a-input
                     v-model="userInfo.captcha_code"
                     placeholder="请输入验证码"
-                    style="flex: 1; margin-right: 8px"
                     @keyup.enter="handleSubmit"
                 >
                     <template #prefix>
                         <icon-safe />
                     </template>
+                    <template #append>
+                        <img
+                            v-if="captcha.captcha_base64"
+                            :src="captcha.captcha_base64"
+                            alt="Captcha"
+                            @click="fetchCaptcha"
+                        />
+                    </template>
                 </a-input>
-                <div class="captcha-image-wrapper">
-                    <img
-                        v-if="captcha.captcha_base64"
-                        :src="captcha.captcha_base64"
-                        alt="Captcha"
-                        @click="fetchCaptcha"
-                    />
-                </div>
             </a-form-item>
             <a-space :size="16" direction="vertical">
                 <a-button
@@ -206,21 +205,6 @@ export default defineComponent({
 
 <style lang="less" scoped>
 .register-form {
-    .captcha-image-wrapper {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 100px; // 缩小宽度
-        height: 36px; // 与输入框同高
-        cursor: pointer;
-        background-color: var(--color-fill-2);
-        border-radius: var(--border-radius-small);
-
-        img {
-            height: 100%;
-            width: auto;
-        }
-    }
     &-wrapper {
         width: 550px;
         text-align: center;
@@ -260,5 +244,9 @@ export default defineComponent({
 :deep(.arco-form-size-large .arco-form-item-content),
 :deep(.arco-form-size-large .arco-form-item-wrapper-col) {
     min-height: 30px;
+}
+
+:deep(.arco-input-append) {
+    padding: 0 !important;
 }
 </style>
