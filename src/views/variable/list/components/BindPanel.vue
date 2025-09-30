@@ -125,8 +125,8 @@ const handleBeforeOk = async () => {
 };
 // 获取下拉数据
 
-const getData = async () => {
-  const { data } = await getPanelList({ page_size: 999 });
+const getData = async () => { 
+  const { data } = await getPanelList({ page: 1, page_size: 100 });
   renderData.value = data.list;
 };
 </script>

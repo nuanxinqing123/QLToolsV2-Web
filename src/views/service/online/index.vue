@@ -1,10 +1,3 @@
-<!--
- * @Descripttion: Descripttion
- * @Author: LiLei
- * @Date: 2024-04-26 09:22:54
- * @LastEditors: LiLei
- * @LastEditTime: 2024-04-26 18:18:19
--->
 <template>
     <div class="container">
         <add
@@ -23,31 +16,7 @@
                         label-align="left"
                     >
                         <a-row :gutter="16">
-                            <!-- <a-col :span="8">
-                                <a-form-item field="coupon_id" label="优惠券ID">
-                                    <a-input
-                                        v-model="formModel.coupon_id"
-                                        placeholder="请输入ID"
-                                    />
-                                </a-form-item>
-                            </a-col> -->
                             <a-col :span="8" style="text-align: left">
-                                <!-- <a-button
-                                    @click="search"
-                                    style="margin-right: 15px"
-                                    type="primary"
-                                >
-                                    <template #icon>
-                                        <icon-search />
-                                    </template>
-                                    查询
-                                </a-button>
-                                <a-button @click="updateData">
-                                    <template #icon>
-                                        <icon-refresh />
-                                    </template>
-                                    重置
-                                </a-button> -->
                                 <a-button
                                     @click="addService"
                                     style="

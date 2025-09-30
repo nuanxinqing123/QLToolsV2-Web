@@ -107,9 +107,6 @@
                 <a-col :span="16">
                     <a-space>
                         <a-button type="primary" @click="openPop">
-                            <!-- <template #icon>
-                                <icon-plus />
-                            </template> -->
                             新建变量
                         </a-button>
                     </a-space>
@@ -121,9 +118,6 @@
                                 :disabled="selectedKeys.length === 0"
                                 style="margin-left: 8px"
                             >
-                                <!-- <template #icon>
-                                    <icon-plus />
-                                </template> -->
                                 批量删除
                             </a-button>
                         </a-popconfirm>
