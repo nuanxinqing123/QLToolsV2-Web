@@ -1,90 +1,104 @@
 import axios from 'axios'
 
 // 面板管理相关接口类型定义
+// 面板信息接口，对应 schema.GetPanelResponse
 export interface PanelInfo {
-  id: number
-  name: string
-  url: string
-  client_id: string
-  client_secret: string
-  token: string
-  params: number
-  is_enable: boolean
-  created_at: string
-  updated_at: string
+  id: number // 面板ID
+  name: string // 面板名称
+  url: string // 连接地址
+  client_id: string // Client_ID
+  client_secret: string // Client_Secret（敏感信息，可考虑脱敏）
+  token: string // Token
+  params: number // Params
+  is_enable: boolean // 是否启用
+  created_at: string // 创建时间
+  updated_at: string // 更新时间
 }
 
+// 面板列表查询参数
 export interface PanelListParams {
-  page?: number
-  page_size?: number
-  name?: string
-  is_enable?: boolean
+  page?: number // 页码
+  page_size?: number // 每页数量
+  name?: string // 面板名称（模糊搜索）
+  is_enable?: boolean // 是否启用（筛选）
 }
 
+// 面板列表响应，对应 schema.GetPanelListResponse
 export interface PanelListResponse {
-  list: PanelInfo[]
-  total: number
+  list: PanelInfo[] // 面板列表
+  total: number // 总数
 }
 
+// 添加面板请求，对应 schema.AddPanelRequest
 export interface AddPanelRequest {
-  name: string
-  url: string
-  client_id: string
-  client_secret: string
+  name: string // 面板名称
+  url: string // 连接地址
+  client_id: string // Client_ID
+  client_secret: string // Client_Secret
 }
 
+// 添加面板响应，对应 schema.AddPanelResponse
 export interface AddPanelResponse {
-  id: number
-  message: string
+  id: number // 面板ID
+  message: string // 消息
 }
 
+// 更新面板请求，对应 schema.UpdatePanelRequest
 export interface UpdatePanelRequest {
-  id: number
-  name: string
-  url: string
-  client_id: string
-  client_secret: string
-  is_enable?: boolean
+  id: number // 面板ID
+  name: string // 面板名称
+  url: string // 连接地址
+  client_id: string // Client_ID
+  client_secret: string // Client_Secret
+  is_enable?: boolean // 是否启用（可选）
 }
 
+// 更新面板响应，对应 schema.UpdatePanelResponse
 export interface UpdatePanelResponse {
-  message: string
+  message: string // 消息
 }
 
+// 切换面板状态请求，对应 schema.TogglePanelStatusRequest
 export interface TogglePanelStatusRequest {
-  id: number
-  is_enable: boolean
+  id: number // 面板ID
+  is_enable: boolean // 是否启用
 }
 
+// 切换面板状态响应，对应 schema.TogglePanelStatusResponse
 export interface TogglePanelStatusResponse {
-  message: string
+  message: string // 消息
 }
 
+// 删除面板响应，对应 schema.DeletePanelResponse
 export interface DeletePanelResponse {
-  message: string
+  message: string // 消息
 }
 
+// 测试面板连接请求，对应 schema.TestPanelConnectionRequest
 export interface TestPanelConnectionRequest {
-  url: string
-  client_id: string
-  client_secret: string
+  url: string // 连接地址
+  client_id: string // Client_ID
+  client_secret: string // Client_Secret
 }
 
+// 测试面板连接响应，对应 schema.TestPanelConnectionResponse
 export interface TestPanelConnectionResponse {
-  success: boolean
-  message: string
-  token?: string
-  expiration?: number
-  response_msg?: string
+  success: boolean // 连接是否成功
+  message: string // 消息
+  token?: string // Token（连接成功时返回）
+  expiration?: number // Token过期时间（连接成功时返回）
+  response_msg?: string // API响应消息（连接失败时的详细信息）
 }
 
+// 刷新面板Token请求，对应 schema.RefreshPanelTokenRequest
 export interface RefreshPanelTokenRequest {
-  id: number
+  id: number // 面板ID
 }
 
+// 刷新面板Token响应，对应 schema.RefreshPanelTokenResponse
 export interface RefreshPanelTokenResponse {
-  token: string
-  message: string
+  token: string // 新Token
+  message: string // 消息
 }
 
 /**
@@ -151,5 +165,24 @@ export function refreshPanelToken(data: RefreshPanelTokenRequest) {
   return axios.post<RefreshPanelTokenResponse>('/api/panel/refresh-token', data)
 }
 
-// 已移除兼容性别名，请使用新的函数名：
-// getPanelList, addPanel, updatePanel, deletePanel, refreshPanelToken
+// ==================== 批量操作相关接口 ====================
+
+/**
+ * 批量切换面板状态
+ * 批量启用或禁用多个面板
+ */
+export function batchTogglePanelStatus(ids: number[], is_enable: boolean) {
+  // 使用Promise.all并行调用多个切换状态接口
+  const promises = ids.map(id => togglePanelStatus({ id, is_enable }))
+  return Promise.all(promises)
+}
+
+/**
+ * 批量删除面板
+ * 批量删除多个面板
+ */
+export function batchDeletePanel(ids: number[]) {
+  // 使用Promise.all并行调用多个删除接口
+  const promises = ids.map(id => deletePanel(id))
+  return Promise.all(promises)
+}

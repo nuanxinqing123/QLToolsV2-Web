@@ -1,17 +1,3 @@
-<!--
- * @Descripttion: Descripttion
- * @Author: LiLei
- * @Date: 2024-04-26 09:22:54
- * @LastEditors: LiLei
- * @LastEditTime: 2024-05-11 16:59:39
--->
-<!--
- * @Descripttion: Descripttion
- * @Author: LiLei
- * @Date: 2024-04-26 09:22:54
- * @LastEditors: LiLei
- * @LastEditTime: 2024-04-26 16:38:08
--->
 <template>
     <div class="container">
         <Create
@@ -99,7 +85,7 @@
                 @pageSizeChange="onPageSizeChange"
             >
                 <template #columns>
-                    <a-table-column title="ID" data-index="ID" />
+                    <a-table-column title="ID" data-index="id" />
                     <a-table-column title="名称" data-index="name" />
                     <a-table-column title="链接地址" data-index="url" />
                     <a-table-column
@@ -111,7 +97,7 @@
                         data-index="client_secret_str"
                     />
 
-                    <a-table-column title="创建时间" data-index="CreatedAt" />
+                    <a-table-column title="创建时间" data-index="created_at" />
                     <a-table-column title="是否启用" data-index="is_enable">
                         <template #cell="{ record }">
                             <a-tag color="#168cff" v-if="record.is_enable"
@@ -156,12 +142,11 @@
 import { defineComponent, ref, reactive } from "vue";
 import useLoading from "@/hooks/loading";
 import {
-    queryVariableList,
-    PolicyRecord,
-    PolicyParams,
-    deleteVariable,
-    batchOperation,
-    refreshToken,
+    getPanelList,
+    batchDeletePanel,
+    batchTogglePanelStatus,
+    refreshPanelToken,
+    PanelInfo,
 } from "@/api/panel";
 import { dateToDateStr } from "@/utils/common";
 import pictureIcon from "@/assets/icons/picture.svg?url";
@@ -196,7 +181,8 @@ export default defineComponent({
     },
     setup() {
         const { loading, setLoading } = useLoading(true);
-        const renderData = ref<PolicyRecord[]>([]);
+        // 表格数据列表
+        const renderData = ref<PanelInfo[]>([]);
         const formModel = ref(generateFormModel());
         const basePagination: any = {
             pageSize: 20,
@@ -217,20 +203,21 @@ export default defineComponent({
         ) => {
             setLoading(true);
             try {
-                const { data } = await queryVariableList({
+                // 调用面板列表API
+                const { data } = await getPanelList({
                     page: params.page || params.current,
-                    size: params.pageSize || params.pageSize,
+                    page_size: params.pageSize || params.pageSize,
                 });
-                renderData.value = data.data.map((item: any) => {
+                // 映射响应数据到表格数据结构
+                renderData.value = data.list.map((item: any) => {
                     return {
-                        id: item.ID,
                         ...item,
-                        CreatedAt: dateToDateStr(item.CreatedAt),
+                        created_at: dateToDateStr(item.created_at),
                         client_id_str: cutString(item.client_id),
                         client_secret_str: cutString(item.client_secret),
                     };
                 });
-                pagination.total = data.totals;
+                pagination.total = data.total;
             } catch (err) {
                 // you can report use errorHandler or other
             } finally {
@@ -242,7 +229,7 @@ export default defineComponent({
             fetchData({
                 ...basePagination,
                 ...formModel.value,
-            } as unknown as PolicyParams);
+            });
         };
         const onPageChange = (current: number) => {
             pagination.current = current;
@@ -263,6 +250,7 @@ export default defineComponent({
 
         const visible = ref(false);
         const popData = ref({});
+        // 编辑面板
         const goEdit = (data: any) => {
             popData.value = data;
             visible.value = true;
@@ -279,12 +267,10 @@ export default defineComponent({
             showCheckedAll: true,
             onlyCurrent: false,
         });
-        // 删除
+        // 删除单个面板
         const goDelete = async (data: any) => {
             try {
-                await deleteVariable({
-                    ids: [data.id],
-                });
+                await batchDeletePanel([data.id]);
                 updateData();
                 Message.success("删除成功");
             } catch (err) {
@@ -294,9 +280,7 @@ export default defineComponent({
         // 批量删除
         const batchDelete = async () => {
             try {
-                await deleteVariable({
-                    ids: selectedKeys.value,
-                });
+                await batchDeletePanel(selectedKeys.value as number[]);
                 updateData();
                 Message.success("批量删除成功");
                 selectedKeys.value = [];
@@ -307,10 +291,7 @@ export default defineComponent({
         // 批量启用
         const batchEnable = async () => {
             try {
-                await batchOperation({
-                    ids: selectedKeys.value,
-                    is_enable: true,
-                });
+                await batchTogglePanelStatus(selectedKeys.value as number[], true);
                 updateData();
                 Message.success("批量启用成功");
                 selectedKeys.value = [];
@@ -321,10 +302,7 @@ export default defineComponent({
         // 批量禁用
         const batchDisable = async () => {
             try {
-                await batchOperation({
-                    ids: selectedKeys.value,
-                    is_enable: false,
-                });
+                await batchTogglePanelStatus(selectedKeys.value as number[], false);
                 updateData();
                 Message.success("批量禁用成功");
                 selectedKeys.value = [];
@@ -333,13 +311,24 @@ export default defineComponent({
             }
         };
 
-        // 刷新token
-        const refreshTokenFuc = async (data: any) => {
+        // 刷新token（批量刷新所有选中的面板）
+        const refreshTokenFuc = async () => {
             try {
-                const data = await refreshToken();
-                Message.success(data.data);
+                // 如果没有选中任何面板，则提示用户
+                if (selectedKeys.value.length === 0) {
+                    Message.warning('请先选择需要刷新Token的面板');
+                    return;
+                }
+                // 批量刷新选中面板的Token
+                const promises = selectedKeys.value.map((id: any) => 
+                    refreshPanelToken({ id })
+                );
+                await Promise.all(promises);
+                Message.success('批量刷新Token成功');
+                selectedKeys.value = [];
+                updateData();
             } catch (err) {
-                // you can report use errorHandler or other
+                Message.error('刷新Token失败');
             }
         };
         return {

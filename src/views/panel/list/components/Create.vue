@@ -1,10 +1,3 @@
-<!--
- * @Descripttion: Descripttion
- * @Author: LiLei
- * @Date: 2024-04-26 10:45:33
- * @LastEditors: LiLei
- * @LastEditTime: 2024-04-26 17:19:06
--->
 <template>
     <a-modal
         v-model:visible="visibleValue"
@@ -41,7 +34,7 @@
 
 <script setup>
 import { defineEmits, computed, reactive, ref, watch } from 'vue';
-import { addVariable, editVariable } from '@/api/panel';
+import { addPanel, updatePanel } from '@/api/panel';
 import useLoading from '@/hooks/loading';
 import { Message } from '@arco-design/web-vue';
 
@@ -72,22 +65,24 @@ watch(
     () => props.popData,
     (newVal) => {
         if (newVal) {
-            if (newVal.ID) {
+            // 编辑模式：如果有id字段，说明是编辑
+            if (newVal.id) {
                 title.value = '编辑面板';
                 form.name = newVal.name || '';
                 form.url = newVal.url || '';
                 form.client_id = newVal.client_id || '';
                 form.client_secret = newVal.client_secret || '';
                 form.is_enable = newVal.is_enable;
-                form.ID = newVal.ID;
+                form.id = newVal.id;
             } else {
-                title.value = '创建面版';
+                // 创建模式
+                title.value = '创建面板';
                 form.name = '';
                 form.url = '';
                 form.client_id = '';
                 form.client_secret = '';
                 form.is_enable = true;
-                delete form.ID;
+                delete form.id;
             }
         }
     },
@@ -138,14 +133,17 @@ const rules = computed(() => {
         ],
     };
 });
+// 提交表单
 const handleOk = async () => {
     setLoading(true);
     try {
-        if (form.ID) {
-            await editVariable({ ...form });
+        if (form.id) {
+            // 编辑模式：调用更新接口
+            await updatePanel({ ...form });
             Message.success('编辑成功');
         } else {
-            await addVariable({ ...form });
+            // 创建模式：调用添加接口
+            await addPanel({ ...form });
             Message.success('新增成功');
         }
         handleCancel();
