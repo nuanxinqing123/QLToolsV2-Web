@@ -47,10 +47,8 @@ export interface LogoutResponse {
  * 获取验证码
  * 生成算术验证码并返回验证码ID与Base64图片
  */
-import { HttpResponse } from './interceptor';
-
-export function getCaptcha(): Promise<AxiosResponse<HttpResponse<CaptchaResponse>>> {
-    return axios.get<HttpResponse<CaptchaResponse>>('/api/auth/captcha')
+export function getCaptcha(): Promise<AxiosResponse<CaptchaResponse>> {
+    return axios.get<CaptchaResponse>('/api/auth/captcha')
 }
 
 /**

@@ -100,9 +100,9 @@ import { Message } from "@arco-design/web-vue";
 import { ValidatedError } from "@arco-design/web-vue/es/form/interface";
 import { useUserStore } from "@/store";
 import useLoading from "@/hooks/loading";
-import { LoginData, getCaptchaImage } from "@/api/user";
+import { LoginData } from "@/api/user";
+import { getCaptcha } from "@/api/auth";
 import type { CaptchaResponse } from "@/api/auth";
-import { RoleEnum } from "@/enums/RoleEnum";
 import logoIcon from "@/assets/icons/arco-logo.svg?url";
 
 const USER_NAME = "username";
@@ -123,9 +123,9 @@ export default defineComponent({
         // 获取验证码
         const fetchCaptcha = async () => {
             try {
-                const res = await getCaptchaImage();
-                captcha.value = res.data.data;
-                userInfo.captcha_id = res.data.data.captcha_id;
+                const res = await getCaptcha();
+                captcha.value = res.data;
+                userInfo.captcha_id = res.data.captcha_id;
             } catch (err) {
                 Message.error("获取验证码失败");
             }

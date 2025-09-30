@@ -82,12 +82,10 @@
                     <a-table-column title="创建时间" data-index="created_at" />
                     <a-table-column title="是否启用" data-index="is_enable">
                         <template #cell="{ record }">
-                            <span
-                                v-if="!record.is_enable"
-                                class="circle"
-                            ></span>
-                            <span v-else class="circle pass"></span>
-                            {{ record.is_enable ? "已启用" : "已禁用" }}
+                            <a-switch
+                                :model-value="record.is_enable"
+                                @change="(value) => handleToggleStatus(record, value)"
+                            />
                         </template>
                     </a-table-column>
                     <a-table-column title="操作" data-index="operations">
@@ -297,6 +295,21 @@ export default defineComponent({
                 // you can report use errorHandler or other
             }
         };
+        // 切换单个卡密的启用状态
+        const handleToggleStatus = async (record: CDKInfo, value: string | number | boolean) => {
+            // 将value转换为boolean类型
+            const isEnable = Boolean(value);
+            try {
+                await toggleCDKStatus({ id: record.id, is_enable: isEnable });
+                Message.success(isEnable ? "启用成功" : "禁用成功");
+                // 更新本地数据，避免重新请求列表
+                record.is_enable = isEnable;
+            } catch (err) {
+                // 如果失败，恢复原状态
+                record.is_enable = !isEnable;
+                Message.error("操作失败");
+            }
+        };
 
         return {
             onPageSizeChange,
@@ -321,6 +334,7 @@ export default defineComponent({
             pagination,
             formModel,
             reset,
+            handleToggleStatus,
         };
     },
 });

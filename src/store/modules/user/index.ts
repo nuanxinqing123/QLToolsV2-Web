@@ -90,7 +90,6 @@ export const useUserStore = defineStore("user", {
         },
 
         // 账号密码登录
-        // 账号密码登录
         async login(loginForm: LoginData) {
             try {
                 const res = await userLogin(loginForm);

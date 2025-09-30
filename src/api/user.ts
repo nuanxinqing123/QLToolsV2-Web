@@ -97,16 +97,6 @@ export function logout() {
 }
 
 /**
- * 获取验证码
- */
-import { AxiosResponse } from 'axios';
-import { HttpResponse } from './interceptor';
-
-export function getCaptchaImage(): Promise<AxiosResponse<HttpResponse<CaptchaResponse>>> {
-  return getCaptcha()
-}
-
-/**
  * 手机登录 - 保持旧版本接口（如果需要）
  */
 export function phoneLogin(data: PhoneLoginData) {
