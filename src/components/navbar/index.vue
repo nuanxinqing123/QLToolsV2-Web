@@ -81,13 +81,9 @@ import { useDark, useToggle } from "@vueuse/core";
 import { useAppStore, useUserStore } from "@/store";
 import useUser from "@/hooks/user";
 import logImage from "@/assets/icons/arco-logo.svg?url";
-import MessageBox from "../message-box/index.vue";
 import { getAccessToken } from "@/utils/auth";
 
 export default defineComponent({
-    components: {
-        MessageBox,
-    },
     setup() {
         const appStore = useAppStore();
         const userStore = useUserStore();
