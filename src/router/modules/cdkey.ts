@@ -1,10 +1,3 @@
-/*
- * @Descripttion: Descripttion
- * @Author: LiLei
- * @Date: 2024-04-26 09:22:54
- * @LastEditors: LiLei
- * @LastEditTime: 2024-04-28 17:45:18
- */
 import { RoleEnum } from "@/enums/RoleEnum";
 
 export default {
