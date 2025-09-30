@@ -43,7 +43,8 @@ axios.interceptors.request.use(
 
 // 响应拦截器
 axios.interceptors.response.use(
-    (response: AxiosResponse<HttpResponse>) => {
+    // (response: AxiosResponse<HttpResponse>) => {
+    (response: any) => {
         const res = response.data;
         if (res.code !== 20000) {
             Message.error({
@@ -52,7 +53,7 @@ axios.interceptors.response.use(
             });
             return Promise.reject(new Error(res.msg || 'Error'));
         }
-        return response;
+        return response.data;
     },
     async (error) => {
         const { response, config } = error;
