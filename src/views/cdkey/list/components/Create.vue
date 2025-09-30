@@ -1,10 +1,3 @@
-<!--
- * @Descripttion: Descripttion
- * @Author: LiLei
- * @Date: 2024-04-26 10:45:33
- * @LastEditors: LiLei
- * @LastEditTime: 2024-04-26 17:35:17
--->
 <template>
     <a-modal
         v-model:visible="visibleValue"
@@ -53,23 +46,23 @@ const form = reactive({
     count: 1,
     is_enable: true,
 });
-// 监听popData变化
+// 监听popData变化，根据是否有id判断是编辑还是新建
 watch(
     () => props.popData,
     (newVal, oldVal) => {
         if (newVal) {
-            if (newVal.ID) {
+            if (newVal.id) {
                 title.value = '编辑卡密';
                 form.key = newVal.key || '';
-                form.url = newVal.count || 1;
+                form.count = newVal.count || 1;
                 form.is_enable = newVal.is_enable;
-                form.ID = newVal.ID;
+                form.id = newVal.id;
             } else {
                 title.value = '创建卡密';
                 form.key = '';
                 form.count = 1;
                 form.is_enable = true;
-                delete form.ID;
+                delete form.id;
             }
         }
     },
@@ -117,14 +110,17 @@ const rules = computed(() => {
         ],
     };
 });
+// 提交表单，根据是否有id判断是编辑还是新建
 const handleOk = async () => {
     setLoading(true);
     try {
-        if (form.ID) {
-            await updateCDK({ id: form.ID, ...form });
+        if (form.id) {
+            // 编辑CDK
+            await updateCDK({ id: form.id, key: form.key, count: form.count, is_enable: form.is_enable });
             Message.success('编辑成功');
         } else {
-            await addCDK({ ...form });
+            // 新建CDK
+            await addCDK({ key: form.key, count: form.count });
             Message.success('新增成功');
         }
         handleCancel();

@@ -1,17 +1,3 @@
-<!--
- * @Descripttion: Descripttion
- * @Author: LiLei
- * @Date: 2024-04-26 09:22:54
- * @LastEditors: LiLei
- * @LastEditTime: 2024-04-26 18:18:19
--->
-<!--
- * @Descripttion: Descripttion
- * @Author: LiLei
- * @Date: 2024-04-26 09:22:54
- * @LastEditors: LiLei
- * @LastEditTime: 2024-04-26 16:38:08
--->
 <template>
     <div class="container">
         <Create
@@ -31,9 +17,6 @@
                 <a-col :span="16">
                     <a-space>
                         <a-button type="primary" @click="openPop">
-                            <!-- <template #icon>
-                                <icon-plus />
-                            </template> -->
                             新建卡密
                         </a-button>
                     </a-space>
@@ -54,9 +37,6 @@
                                 :disabled="selectedKeys.length === 0"
                                 style="margin-left: 8px"
                             >
-                                <!-- <template #icon>
-                                    <icon-plus />
-                                </template> -->
                                 批量删除
                             </a-button>
                         </a-popconfirm>
@@ -83,14 +63,6 @@
                         </a-button>
                     </a-space>
                 </a-col>
-                <!-- <a-col :span="8" style="text-align: right">
-                    <a-button>
-                        <template #icon>
-                            <icon-download />
-                        </template>
-                        下载
-                    </a-button>
-                </a-col> -->
             </a-row>
             <a-table
                 v-model:selectedKeys="selectedKeys"
@@ -104,10 +76,10 @@
                 @pageSizeChange="onPageSizeChange"
             >
                 <template #columns>
-                    <a-table-column title="ID" data-index="ID" />
+                    <a-table-column title="ID" data-index="id" />
                     <a-table-column title="卡密值" data-index="key" />
                     <a-table-column title="使用次数" data-index="count" />
-                    <a-table-column title="创建时间" data-index="CreatedAt" />
+                    <a-table-column title="创建时间" data-index="created_at" />
                     <a-table-column title="是否启用" data-index="is_enable">
                         <template #cell="{ record }">
                             <span
@@ -127,8 +99,6 @@
                             >
                                 编辑
                             </a-button>
-                            <!-- 删除 -->
-
                             <a-popconfirm
                                 content="是否确认删除?"
                                 @ok="goDelete(record)"
@@ -160,9 +130,6 @@ import {
     type CDKInfo,
     type CDKListParams,
 } from "@/api/cdkey";
-import pictureIcon from "@/assets/icons/picture.svg?url";
-import horizontalVideoIcon from "@/assets/icons/video-horizontal.svg?url";
-import verticalVideoIcon from "@/assets/icons/video-vertical.svg?url";
 import { Message } from "@arco-design/web-vue";
 import Create from "./components/Create.vue";
 import BatchCreate from "./components/BatchCreate.vue";
@@ -200,6 +167,7 @@ export default defineComponent({
             ...basePagination,
         });
 
+        // 获取CDK列表数据
         const fetchData = async (
             params: any = {
                 current: pagination.current,
@@ -208,18 +176,18 @@ export default defineComponent({
         ) => {
             setLoading(true);
             try {
-                const { data } = await getCDKList({
+                const res = await getCDKList({
                     page: params.current,
                     page_size: params.pageSize,
                 });
-                renderData.value = data.list.map((item: any) => {
+                // 直接使用API返回的数据，格式化创建时间
+                renderData.value = res.data.list.map((item: CDKInfo) => {
                     return {
-                        id: item.ID,
                         ...item,
-                        CreatedAt: dateToDateStr(item.CreatedAt),
+                        created_at: dateToDateStr(item.created_at),
                     };
                 });
-                pagination.total = data.total;
+                pagination.total = res.data.total;
             } catch (err) {
                 // you can report use errorHandler or other
             } finally {
@@ -249,10 +217,12 @@ export default defineComponent({
         const batchVisible = ref(false);
         const cdkeyVisible = ref(false);
         const cdkeyData = ref([]);
+        // 更新数据，如果有批量生成的CDK数据则显示弹窗
         const updateData = (data?: any) => {
             fetchData();
-            if (data && data.length) {
-                cdkeyData.value = data;
+            // 批量生成CDK后，显示生成的卡密列表
+            if (data && data.keys && data.keys.length) {
+                cdkeyData.value = data.keys;
                 cdkeyVisible.value = true;
             }
         };
@@ -351,9 +321,6 @@ export default defineComponent({
             pagination,
             formModel,
             reset,
-            pictureIcon,
-            horizontalVideoIcon,
-            verticalVideoIcon,
         };
     },
 });

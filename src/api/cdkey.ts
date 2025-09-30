@@ -1,25 +1,28 @@
 import axios from 'axios'
 
 // CDK管理相关接口类型定义
+// CDK信息结构（与API返回的数据结构一致）
 export interface CDKInfo {
-  id: number
-  key: string
-  count: number
-  is_enable: boolean
-  created_at: string
-  updated_at: string
+  id: number              // CDK ID
+  key: string            // CDK密钥
+  count: number          // 可用次数
+  is_enable: boolean     // 是否启用
+  created_at: string     // 创建时间
+  updated_at: string     // 更新时间
 }
 
+// CDK列表查询参数
 export interface CDKListParams {
-  page?: number
-  page_size?: number
-  key?: string
-  is_enable?: boolean
+  page?: number          // 页码
+  page_size?: number     // 每页数量
+  key?: string          // CDK密钥（模糊搜索）
+  is_enable?: boolean   // 是否启用
 }
 
+// CDK列表响应
 export interface CDKListResponse {
-  list: CDKInfo[]
-  total: number
+  list: CDKInfo[]       // CDK列表
+  total: number         // 总数
 }
 
 export interface AddCDKRequest {
@@ -114,6 +117,3 @@ export function toggleCDKStatus(data: ToggleCDKStatusRequest) {
 export function deleteCDK(id: number) {
   return axios.delete<DeleteCDKResponse>(`/api/cdk/${id}`)
 }
-
-// 已移除兼容性别名，请使用新的函数名：
-// getCDKList, addCDK, updateCDK, deleteCDK, addCDKBatch

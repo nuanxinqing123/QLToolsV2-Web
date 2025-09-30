@@ -36,7 +36,7 @@
 
 <script setup>
 import { defineEmits, computed, reactive, ref } from "vue";
-import { batchAdd } from "@/api/cdkey";
+import { addCDKBatch } from "@/api/cdkey";
 import useLoading from "@/hooks/loading";
 import { Message } from "@arco-design/web-vue";
 
@@ -115,7 +115,11 @@ const rules = computed(() => {
 const handleOk = async () => {
     setLoading(true);
     try {
-        const { data } = await batchAdd({ ...form });
+        // 调用批量添加CDK接口，传入生成数量和使用次数
+        const { data } = await addCDKBatch({
+            count: form.add_count,
+            use_count: form.count
+        });
         Message.success("新增成功");
         handleCancel();
         emit("updateData", data);
