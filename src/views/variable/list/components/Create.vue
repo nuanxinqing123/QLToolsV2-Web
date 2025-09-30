@@ -19,13 +19,6 @@
                     placeholder="请输入负载数量（填写负数则不限制数量）"
                 />
             </a-form-item>
-            <a-form-item field="cdk_limit" label="单次消耗卡密额度">
-                <a-input-number
-                    v-model="form.cdk_limit"
-                    placeholder="请输入单次消耗卡密额度"
-                    :min="0"
-                />
-            </a-form-item>
             <a-form-item field="regex" label="匹配正则">
                 <a-input v-model="form.regex" placeholder="请输入匹配正则" />
             </a-form-item>
@@ -52,10 +45,21 @@
             <a-form-item field="enable_key" label="是否启用KEY">
                 <a-switch v-model="form.enable_key" />
             </a-form-item>
+            <a-form-item
+                v-if="form.enable_key"
+                field="cdk_limit"
+                label="消耗额度"
+            >
+                <a-input-number
+                    v-model="form.cdk_limit"
+                    placeholder="请输入消耗额度"
+                    :min="0"
+                />
+            </a-form-item>
             <a-form-item field="is_enable" label="是否启用">
                 <a-switch v-model="form.is_enable" />
             </a-form-item>
-            <a-form-item field="is_auto_env_enable" label="是否自动启用提交的变量">
+            <a-form-item field="is_auto_env_enable" label="自动启用">
                 <a-switch v-model="form.is_auto_env_enable" />
             </a-form-item>
             <a-form-item field="is_prompt" label="是否提示">
