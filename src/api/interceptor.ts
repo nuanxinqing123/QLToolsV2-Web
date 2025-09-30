@@ -76,11 +76,23 @@ axios.interceptors.response.use(
                     // 重试原始请求
                     config.headers.Authorization = `Bearer ${newAccessToken}`;
                     return axios(config);
-                } catch (e) {
-                    // 刷新失败，清除令牌并重新登录
-                    const userStore = useUserStore();
-                    await userStore.logout();
-                    window.location.reload();
+                } catch (e: any) {
+                    // 判断是否为 refresh token 过期或无效 (业务 code 50003)
+                    const errorCode = e?.response?.data?.code || e?.code;
+                    if (errorCode === 50003) {
+                        // 清除所有令牌
+                        clearTokens();
+                        // 清空所有挂起的请求
+                        requests = [];
+                        // 跳转到登录页
+                        window.location.href = '/#/login';
+                        return Promise.reject(new Error('Refresh token expired'));
+                    }
+                    
+                    // 其他刷新失败情况，清除令牌并重新登录
+                    clearTokens();
+                    requests = [];
+                    window.location.href = '/#/login';
                     return Promise.reject(e);
                 } finally {
                     isRefreshing = false;
