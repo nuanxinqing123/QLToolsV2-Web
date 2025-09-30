@@ -10,6 +10,7 @@ import "nprogress/nprogress.css";
 import usePermission from "@/hooks/permission";
 import PageLayout from "@/layout/page-layout.vue";
 import { isLogin } from "@/utils/auth";
+import { RoleEnum } from "@/enums/RoleEnum";
 import Login from "./modules/login";
 import CommitVariable from "./modules/commitVariable";
 import appRoutes from "./modules";
@@ -64,23 +65,11 @@ router.beforeEach(async (to, from, next) => {
     }
 
     if (isLogin()) {
-        if (userStore.role) {
-            crossroads();
-        } else {
-            try {
-                await userStore.info();
-                crossroads();
-            } catch (error) {
-                next({
-                    name: "login",
-                    query: {
-                        redirect: to.name,
-                        ...to.query,
-                    } as LocationQueryRaw,
-                });
-                NProgress.done();
-            }
+        // 已登录用户，如果没有角色信息则设置为管理员（系统只有管理员角色）
+        if (!userStore.role) {
+            userStore.setInfo({ role: RoleEnum.ADMIN });
         }
+        crossroads();
     } else {
         if (to.name === "login" || to.name === "commitVariable") {
             next();

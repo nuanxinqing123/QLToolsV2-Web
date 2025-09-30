@@ -7,7 +7,7 @@
  */
 // import Dashboard from "./dashboard";
 // import List from "./list";
-// import Home from "./home";
+import Home from "./home";
 // import Visualization from "./visualization";
 // import Result from "./result";
 // import Exception from "./exception";
@@ -18,7 +18,7 @@ import Variable from "./variable";
 // import Service from "./service";
 
 export default [
-    // Home,
+    Home,
     // Service,
     Variable,
     Panel,

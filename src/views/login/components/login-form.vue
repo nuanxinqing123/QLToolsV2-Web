@@ -102,6 +102,7 @@ import { useUserStore } from "@/store";
 import useLoading from "@/hooks/loading";
 import { LoginData, getCaptchaImage } from "@/api/user";
 import type { CaptchaResponse } from "@/api/auth";
+import { RoleEnum } from "@/enums/RoleEnum";
 import logoIcon from "@/assets/icons/arco-logo.svg?url";
 
 const USER_NAME = "username";
@@ -155,17 +156,27 @@ export default defineComponent({
             if (!errors) {
                 setLoading(true);
                 try {
+                    // 执行登录操作
                     await userStore.login(values as LoginData);
                     savePassword();
+                    
+                    
+                    // 获取重定向路径
                     const { redirect, ...othersQuery } =
                         router.currentRoute.value.query;
+                    
+                    // 跳转到目标页面
                     await router.push({
-                        name: (redirect as string) || "variable-list",
+                        name: (redirect as string) || "workplace",
                         query: {
                             ...othersQuery,
                         },
                     });
+                    
                     Message.success("欢迎使用");
+                } catch (err) {
+                    // 登录失败时的错误处理
+                    console.error("登录失败:", err);
                 } finally {
                     setLoading(false);
                 }

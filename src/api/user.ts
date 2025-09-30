@@ -62,7 +62,7 @@ export function login(data: LoginData): Promise<LoginRes> {
   }
   
   return authLogin(loginRequest).then((response: any) => {
-    const loginResponse: LoginResponse = response.data
+    const loginResponse: LoginResponse = response.data.data
     return {
       tokenValue: loginResponse.access_token,
       access_token: loginResponse.access_token,
@@ -84,7 +84,7 @@ export function register(data: RegisterData): Promise<string> {
   }
   
   return authRegister(registerRequest).then((response: any) => {
-    const registerResponse: RegisterResponse = response.data
+    const registerResponse: RegisterResponse = response.data.data
     return registerResponse.message
   })
 }

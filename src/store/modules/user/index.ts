@@ -90,15 +90,20 @@ export const useUserStore = defineStore("user", {
         },
 
         // 账号密码登录
+        // 账号密码登录
         async login(loginForm: LoginData) {
             try {
                 const res = await userLogin(loginForm);
+                console.log(res);   
+                
                 if (res.access_token) {
                     setAccessToken(res.access_token);
                 }
                 if (res.refresh_token) {
                     setRefreshToken(res.refresh_token);
                 }
+                // 登录成功后，立即设置角色信息
+                this.setInfo({ role: RoleEnum.ADMIN });
             } catch (err) {
                 clearTokens();
                 throw err;
