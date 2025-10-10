@@ -45,11 +45,11 @@
                 />
             </a-form-item>
             <a-form-item field="script_content" label="脚本内容" validate-trigger="blur">
-                <a-textarea
-                    v-model="form.script_content"
-                    placeholder="请输入Python脚本内容"
-                    :auto-size="{ minRows: 10, maxRows: 20 }"
-                    style="font-family: 'Courier New', monospace;"
+                <CodePreview
+                    :model-value="form.script_content"
+                    :height="300"
+                    :show-edit-button="true"
+                    @edit="handleOpenEditor"
                 />
             </a-form-item>
             <a-form-item field="is_enable" label="是否启用">
@@ -57,6 +57,14 @@
             </a-form-item>
         </a-form>
     </a-modal>
+    
+    <!-- 代码编辑器弹窗 -->
+    <CodeEditorModal
+        v-model:visible="editorVisible"
+        v-model:model-value="form.script_content"
+        title="编辑 JavaScript 脚本"
+        @save="handleCodeSave"
+    />
 </template>
 
 <script setup>
@@ -64,6 +72,8 @@ import { defineEmits, computed, reactive, ref, watch } from "vue";
 import { createPlugin, updatePlugin } from "@/api/plugin";
 import useLoading from "@/hooks/loading";
 import { Message } from "@arco-design/web-vue";
+import CodePreview from "@/components/code-editor/CodePreview.vue";
+import CodeEditorModal from "@/components/code-editor/CodeEditorModal.vue";
 
 const { setLoading } = useLoading(true);
 
@@ -82,6 +92,8 @@ const props = defineProps({
 });
 
 const title = ref("");
+const editorVisible = ref(false); // 控制代码编辑器弹窗显示
+
 const form = reactive({
     name: "",
     description: "",
@@ -205,6 +217,17 @@ const handleBeforeOk = async () => {
         handleOk();
     }
     return false;
+};
+
+// 打开代码编辑器
+const handleOpenEditor = () => {
+    editorVisible.value = true;
+};
+
+// 保存代码
+const handleCodeSave = (code) => {
+    form.script_content = code;
+    Message.success("代码已更新");
 };
 </script>
 
