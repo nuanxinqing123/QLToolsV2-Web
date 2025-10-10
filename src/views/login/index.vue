@@ -24,12 +24,14 @@
 </template>
 
 <script lang="ts">
-import { defineComponent, ref } from 'vue';
+import { defineComponent, ref, onMounted } from 'vue';
+import { useRouter, useRoute } from 'vue-router';
 import Footer from '@/components/footer/index.vue';
 import logoIcon from '@/assets/icons/arco-logo.svg?url';
 import LoginBanner from './components/banner.vue';
 import LoginForm from './components/login-form.vue';
 import RegisterForm from './components/register-form.vue';
+import { isLogin } from '@/utils/auth';
 
 enum PageEnum {
   Login,
@@ -43,13 +45,30 @@ export default defineComponent({
     Footer,
   },
   setup() {
+    const router = useRouter();
+    const route = useRoute();
     const showPage = ref(0);
+    
     const callLogin = () => {
       showPage.value = PageEnum.Login;
     };
     const callRegister = () => {
       showPage.value = PageEnum.Register;
     };
+
+    // 页面加载时检查登录状态
+    onMounted(() => {
+      if (isLogin()) {
+        // 如果已登录，获取重定向参数并跳转
+        const { redirect, ...othersQuery } = route.query;
+        router.push({
+          name: (redirect as string) || 'workplace',
+          query: {
+            ...othersQuery,
+          },
+        });
+      }
+    });
 
     return {
       showPage,
