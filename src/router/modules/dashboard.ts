@@ -8,7 +8,6 @@ export default {
         locale: "仪表盘",
         requiresAuth: true,
         icon: "icon-dashboard",
-        isHide: true,
     },
     children: [
         {
