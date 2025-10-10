@@ -189,7 +189,7 @@
                         <template #cell="{ record }">
                             <a-switch
                                 :model-value="record.is_enable"
-                                @change="(value) => handleToggleStatus(record, value)"
+                                @change="(value: boolean) => handleToggleStatus(record, value)"
                             />
                         </template>
                     </a-table-column>
@@ -454,7 +454,7 @@ export default defineComponent({
         };
 
         // 刷新缓存功能已移除，如需要请使用新的API
-        const refreshVariableCache = async (item: any) => {
+        const refreshVariableCache = async () => {
             Message.info("刷新缓存功能已移除");
         };
 

@@ -1,10 +1,3 @@
-<!--
- * @Descripttion: Descripttion
- * @Author: LiLei
- * @Date: 2024-04-26 10:45:33
- * @LastEditors: LiLei
- * @LastEditTime: 2024-04-26 17:47:41
--->
 <template>
     <a-modal
         v-model:visible="visibleValue"
@@ -132,7 +125,7 @@ const handleOk = async () => {
 const handleBeforeOk = async () => {
     const res = await formRef.value.validate();
     if (!res) {
-        handleOk();
+        await handleOk();
     }
     return false;
 };

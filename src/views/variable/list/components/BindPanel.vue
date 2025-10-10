@@ -119,7 +119,7 @@ const handleOk = async () => {
 const handleBeforeOk = async () => {
   const res = await formRef.value.validate();
   if (!res) {
-    handleOk();
+    await handleOk();
   }
   return false;
 };

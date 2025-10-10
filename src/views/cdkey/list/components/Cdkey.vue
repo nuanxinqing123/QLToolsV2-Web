@@ -49,7 +49,7 @@ const handleOk = async () => {
     handleCancel();
 };
 const handleBeforeOk = async () => {
-    handleOk();
+    await handleOk();
     return false;
 };
 </script>

@@ -204,7 +204,7 @@ const handleOk = async () => {
 const handleBeforeOk = async () => {
     const res = await formRef.value.validate();
     if (!res) {
-        handleOk();
+        await handleOk();
     }
     return false;
 };
@@ -220,9 +220,3 @@ const handleCodeSave = (code) => {
     Message.success("代码已更新");
 };
 </script>
-
-<style scoped>
-:deep(.arco-textarea) {
-    font-family: 'Courier New', monospace;
-}
-</style>

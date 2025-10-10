@@ -144,7 +144,7 @@
                         <template #cell="{ record }">
                             <a-switch
                                 :model-value="record.is_enable"
-                                @change="(value) => handleToggleStatus(record, value)"
+                                @change="(value: boolean) => handleToggleStatus(record, value)"
                             />
                         </template>
                     </a-table-column>

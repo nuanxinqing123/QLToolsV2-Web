@@ -99,9 +99,3 @@ const handleCancel = () => {
     emit("update:visible", false);
 };
 </script>
-
-<style scoped>
-:deep(.arco-textarea) {
-    font-family: 'Courier New', monospace;
-}
-</style>

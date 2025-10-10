@@ -163,9 +163,3 @@ const handleTest = async () => {
     return false; // 阻止弹窗关闭
 };
 </script>
-
-<style scoped>
-:deep(.arco-textarea) {
-    font-family: 'Courier New', monospace;
-}
-</style>
