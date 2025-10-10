@@ -18,7 +18,7 @@ export default {
             meta: {
                 locale: "工作台",
                 requiresAuth: true,
-                role: [RoleEnum.All],
+                role: [RoleEnum.ADMIN],
             },
         }
     ],
