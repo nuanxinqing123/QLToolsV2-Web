@@ -11,21 +11,11 @@
             <a-form-item field="name" label="插件名称" validate-trigger="blur">
                 <a-input v-model="form.name" placeholder="请输入插件名称" />
             </a-form-item>
-            <a-form-item field="description" label="插件描述">
-                <a-textarea v-model="form.description" placeholder="请输入插件描述" :auto-size="{ minRows: 2, maxRows: 4 }" />
-            </a-form-item>
-            <a-form-item field="author" label="作者">
-                <a-input v-model="form.author" placeholder="请输入作者名称" />
-            </a-form-item>
-            <a-form-item field="version" label="版本号" validate-trigger="blur">
-                <a-input v-model="form.version" placeholder="例如: 1.0.0" />
-            </a-form-item>
             <a-form-item field="trigger_event" label="触发事件" validate-trigger="blur">
                 <a-select v-model="form.trigger_event" placeholder="请选择触发事件">
-                    <a-option value="before_update">更新前</a-option>
-                    <a-option value="after_update">更新后</a-option>
-                    <a-option value="before_delete">删除前</a-option>
-                    <a-option value="after_delete">删除后</a-option>
+                    <a-option value="before_submit">提交前</a-option>
+                    <a-option value="after_submit">提交后</a-option>
+                    <a-option value="on_error">发生错误时</a-option>
                 </a-select>
             </a-form-item>
             <a-form-item field="priority" label="优先级">
@@ -36,12 +26,12 @@
                     :max="100"
                 />
             </a-form-item>
-            <a-form-item field="execution_timeout" label="超时时间(秒)">
+            <a-form-item field="execution_timeout" label="超时时间(毫秒)">
                 <a-input-number
                     v-model="form.execution_timeout"
                     placeholder="插件执行超时时间"
-                    :min="1"
-                    :max="300"
+                    :min="100"
+                    :max="30000"
                 />
             </a-form-item>
             <a-form-item field="script_content" label="脚本内容" validate-trigger="blur">
@@ -97,12 +87,12 @@ const editorVisible = ref(false); // 控制代码编辑器弹窗显示
 const form = reactive({
     name: "",
     description: "",
-    author: "",
-    version: "",
+    author: "system",
+    version: "1.0.0",
     script_content: "",
     trigger_event: "",
     priority: 10,
-    execution_timeout: 30,
+    execution_timeout: 5000,
     is_enable: true,
 });
 
@@ -129,12 +119,12 @@ watch(
                 title.value = "创建插件";
                 form.name = "";
                 form.description = "";
-                form.author = "";
+                form.author = "system";
                 form.version = "1.0.0";
                 form.script_content = "";
                 form.trigger_event = "";
                 form.priority = 10;
-                form.execution_timeout = 30;
+                form.execution_timeout = 5000;
                 form.is_enable = true;
                 delete form.id;
             }

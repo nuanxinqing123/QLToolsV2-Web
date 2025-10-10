@@ -39,10 +39,9 @@
                                         placeholder="全部"
                                         allow-clear
                                     >
-                                        <a-option value="before_update">更新前</a-option>
-                                        <a-option value="after_update">更新后</a-option>
-                                        <a-option value="before_delete">删除前</a-option>
-                                        <a-option value="after_delete">删除后</a-option>
+                                        <a-option value="before_submit">提交前</a-option>
+                                        <a-option value="after_submit">提交后</a-option>
+                                        <a-option value="on_error">发生错误时</a-option>
                                     </a-select>
                                 </a-form-item>
                             </a-col>
@@ -130,27 +129,17 @@
             >
                 <template #columns>
                     <a-table-column title="ID" data-index="id" :width="80" />
-                    <a-table-column title="插件名称" data-index="name" :width="150" />
-                    <a-table-column title="描述" data-index="description" :width="200">
-                        <template #cell="{ record }">
-                            <a-tooltip :content="record.description" position="top">
-                                <div class="text-ellipsis">{{ record.description || '-' }}</div>
-                            </a-tooltip>
-                        </template>
-                    </a-table-column>
-                    <a-table-column title="作者" data-index="author" :width="120" />
-                    <a-table-column title="版本" data-index="version" :width="100" />
+                    <a-table-column title="插件名称" data-index="name" :width="200" />
                     <a-table-column title="触发事件" data-index="trigger_event" :width="120">
                         <template #cell="{ record }">
-                            <a-tag v-if="record.trigger_event === 'before_update'" color="blue">更新前</a-tag>
-                            <a-tag v-else-if="record.trigger_event === 'after_update'" color="green">更新后</a-tag>
-                            <a-tag v-else-if="record.trigger_event === 'before_delete'" color="orange">删除前</a-tag>
-                            <a-tag v-else-if="record.trigger_event === 'after_delete'" color="red">删除后</a-tag>
+                            <a-tag v-if="record.trigger_event === 'before_submit'" color="blue">提交前</a-tag>
+                            <a-tag v-else-if="record.trigger_event === 'after_submit'" color="green">提交后</a-tag>
+                            <a-tag v-else-if="record.trigger_event === 'on_error'" color="red">发生错误时</a-tag>
                             <span v-else>{{ record.trigger_event }}</span>
                         </template>
                     </a-table-column>
                     <a-table-column title="优先级" data-index="priority" :width="100" />
-                    <a-table-column title="超时时间(秒)" data-index="execution_timeout" :width="120" />
+                    <a-table-column title="超时时间(毫秒)" data-index="execution_timeout" :width="140" />
                     <a-table-column title="启用状态" data-index="is_enable" :width="120">
                         <template #cell="{ record }">
                             <a-switch
