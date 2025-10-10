@@ -4,29 +4,29 @@
     <div class="stats-grid">
       <StatCard
         label="在线服务"
-        :value="12"
-        :trend="8.6"
+        :value="overviewData.online_services"
+        :trend="0"
         :icon="IconThunderbolt"
         icon-color="#165DFF"
       />
       <StatCard
         label="总面板数"
-        :value="45"
-        :trend="12.3"
+        :value="overviewData.total_panels"
+        :trend="0"
         :icon="IconApps"
         icon-color="#F53F3F"
       />
       <StatCard
         label="活跃CDK"
-        :value="23"
-        :trend="-2.1"
+        :value="overviewData.active_cdk"
+        :trend="0"
         :icon="IconGift"
         icon-color="#00B42A"
       />
       <StatCard
         label="今日提交"
-        :value="156"
-        :trend="15.7"
+        :value="overviewData.today_submit"
+        :trend="0"
         :icon="IconCheckCircle"
         icon-color="#14C9C9"
       />
@@ -52,18 +52,45 @@
 </template>
 
 <script lang="ts" setup>
+import { ref, onMounted } from 'vue';
 import {
   IconThunderbolt,
   IconApps,
   IconGift,
   IconCheckCircle,
 } from '@arco-design/web-vue/es/icon';
+import { Message } from '@arco-design/web-vue';
 import StatCard from './components/stat-card.vue';
 import TrendChart from './components/trend-chart.vue';
 import ActivityList from './components/activity-list.vue';
 import ServiceStatus from './components/service-status.vue';
 import ResourceUsage from './components/resource-usage.vue';
 import QuickActions from './components/quick-actions.vue';
+import { getOverview, type OverviewResponse } from '@/api/dashboard';
+
+// 数据总览数据
+const overviewData = ref<OverviewResponse>({
+  online_services: 0,
+  total_panels: 0,
+  active_cdk: 0,
+  today_submit: 0,
+});
+
+// 加载数据总览
+const loadOverview = async () => {
+  try {
+    const { data } = await getOverview();
+    overviewData.value = data;
+  } catch (error) {
+    Message.error('获取数据总览失败');
+    console.error('加载数据总览失败:', error);
+  }
+};
+
+// 组件挂载时加载数据
+onMounted(() => {
+  loadOverview();
+});
 </script>
 
 <style lang="less" scoped>

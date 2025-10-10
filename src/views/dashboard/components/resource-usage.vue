@@ -2,41 +2,71 @@
   <div class="resource-usage">
     <h3 class="usage-title">资源使用</h3>
     <div class="usage-items">
-      <div
-        v-for="(resource, index) in resources"
-        :key="index"
-        class="usage-item"
-      >
+      <div class="usage-item">
         <div class="resource-info">
-          <span class="resource-name">{{ resource.name }}</span>
-          <span class="resource-value">{{ resource.value }}%</span>
+          <span class="resource-name">CPU</span>
+          <span class="resource-value">{{ resourceData.cpu.used }} / {{ resourceData.cpu.total }}</span>
         </div>
         <a-progress
-          :percent="resource.value / 100"
-          :color="getProgressColor(resource.value)"
+          :percent="resourceData.cpu.percentage / 100"
+          :color="getProgressColor(resourceData.cpu.percentage)"
           :show-text="false"
           size="small"
         />
+        <div class="resource-percentage">{{ resourceData.cpu.percentage.toFixed(1) }}%</div>
+      </div>
+      <div class="usage-item">
+        <div class="resource-info">
+          <span class="resource-name">内存</span>
+          <span class="resource-value">{{ resourceData.memory.used }} / {{ resourceData.memory.total }}</span>
+        </div>
+        <a-progress
+          :percent="resourceData.memory.percentage / 100"
+          :color="getProgressColor(resourceData.memory.percentage)"
+          :show-text="false"
+          size="small"
+        />
+        <div class="resource-percentage">{{ resourceData.memory.percentage.toFixed(1) }}%</div>
+      </div>
+      <div class="usage-item">
+        <div class="resource-info">
+          <span class="resource-name">磁盘</span>
+          <span class="resource-value">{{ resourceData.disk.used }} / {{ resourceData.disk.total }}</span>
+        </div>
+        <a-progress
+          :percent="resourceData.disk.percentage / 100"
+          :color="getProgressColor(resourceData.disk.percentage)"
+          :show-text="false"
+          size="small"
+        />
+        <div class="resource-percentage">{{ resourceData.disk.percentage.toFixed(1) }}%</div>
       </div>
     </div>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue';
+import { ref, onMounted } from 'vue';
+import { Message } from '@arco-design/web-vue';
+import { getResourceUsage, type ResourceUsageResponse } from '@/api/dashboard';
 
-// 资源使用接口
-interface Resource {
-  name: string;
-  value: number;
-}
+// 资源使用数据
+const resourceData = ref<ResourceUsageResponse>({
+  cpu: { used: '0', total: '0', percentage: 0 },
+  memory: { used: '0', total: '0', percentage: 0 },
+  disk: { used: '0', total: '0', percentage: 0 },
+});
 
-// 模拟资源数据
-const resources = ref<Resource[]>([
-  { name: 'CPU', value: 45 },
-  { name: '内存', value: 68 },
-  { name: '磁盘', value: 32 },
-]);
+// 加载资源使用数据
+const loadResourceUsage = async () => {
+  try {
+    const { data } = await getResourceUsage();
+    resourceData.value = data;
+  } catch (error) {
+    Message.error('获取资源使用情况失败');
+    console.error('加载资源使用情况失败:', error);
+  }
+};
 
 // 根据使用率获取进度条颜色
 const getProgressColor = (value: number) => {
@@ -44,6 +74,11 @@ const getProgressColor = (value: number) => {
   if (value >= 60) return '#ff7d00';
   return '#00b42a';
 };
+
+// 组件挂载时加载数据
+onMounted(() => {
+  loadResourceUsage();
+});
 </script>
 
 <style lang="less" scoped>
@@ -84,8 +119,15 @@ const getProgressColor = (value: number) => {
 }
 
 .resource-value {
+  font-size: 12px;
+  color: var(--color-text-3);
+}
+
+.resource-percentage {
   font-size: 14px;
   font-weight: 600;
   color: var(--color-text-1);
+  text-align: right;
+  margin-top: 4px;
 }
 </style>

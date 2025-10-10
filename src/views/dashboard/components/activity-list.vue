@@ -5,16 +5,21 @@
       <a-link class="view-all" @click="handleViewAll">查看全部</a-link>
     </div>
     <div class="activity-items">
+      <a-empty v-if="activities.length === 0" description="暂无活动记录" />
       <div
         v-for="(item, index) in activities"
         :key="index"
         class="activity-item"
+        :class="`activity-${item.status}`"
       >
-        <div class="activity-avatar">
-          <icon-user />
+        <div class="activity-avatar" :class="`avatar-${item.type}`">
+          <icon-check-circle v-if="item.type === 'submit'" />
+          <icon-user v-else-if="item.type === 'login'" />
+          <icon-close-circle v-else-if="item.type === 'error'" />
+          <icon-info-circle v-else />
         </div>
         <div class="activity-content">
-          <div class="activity-text">{{ item.text }}</div>
+          <div class="activity-text">{{ item.description }}</div>
           <div class="activity-time">{{ item.time }}</div>
         </div>
         <div class="activity-action">
@@ -26,29 +31,40 @@
 </template>
 
 <script lang="ts" setup>
-import { ref } from 'vue';
-import { IconUser, IconRight } from '@arco-design/web-vue/es/icon';
+import { ref, onMounted } from 'vue';
+import {
+  IconUser,
+  IconRight,
+  IconCheckCircle,
+  IconCloseCircle,
+  IconInfoCircle,
+} from '@arco-design/web-vue/es/icon';
 import { Message } from '@arco-design/web-vue';
+import { getRecentActivity, type ActivityItem } from '@/api/dashboard';
 
-// 活动数据接口
-interface Activity {
-  text: string;
-  time: string;
-}
+// 活动数据
+const activities = ref<ActivityItem[]>([]);
 
-// 模拟活动数据
-const activities = ref<Activity[]>([
-  { text: '用户提交了新的授权服务 "京东查券"', time: '5分钟前' },
-  { text: '生成了新的CDK密钥,有效期30天', time: '15分钟前' },
-  { text: '面板 "QL-Panel-01" 状态配置已在线', time: '30分钟前' },
-  { text: '创建了新的环境变量 "JD_COOKIE_NEW"', time: '45分钟前' },
-  { text: '系统配置已更新', time: '1小时前' },
-]);
+// 加载活动数据
+const loadActivities = async () => {
+  try {
+    const { data } = await getRecentActivity();
+    activities.value = data.activities || [];
+  } catch (error) {
+    Message.error('获取最近活动失败');
+    console.error('加载最近活动失败:', error);
+  }
+};
 
 // 查看全部处理
 const handleViewAll = () => {
   Message.info('查看全部活动');
 };
+
+// 组件挂载时加载数据
+onMounted(() => {
+  loadActivities();
+});
 </script>
 
 <style lang="less" scoped>
@@ -109,6 +125,18 @@ const handleViewAll = () => {
   justify-content: center;
   color: white;
   flex-shrink: 0;
+
+  &.avatar-submit {
+    background: #00b42a;
+  }
+
+  &.avatar-login {
+    background: #165dff;
+  }
+
+  &.avatar-error {
+    background: #f53f3f;
+  }
 }
 
 .activity-content {
