@@ -100,10 +100,10 @@
                     <a-table-column title="创建时间" data-index="created_at" />
                     <a-table-column title="是否启用" data-index="is_enable">
                         <template #cell="{ record }">
-                            <a-tag color="#168cff" v-if="record.is_enable"
-                                >已启用</a-tag
-                            >
-                            <a-tag color="#f53f3f" v-else>已禁用</a-tag>
+                            <a-switch
+                                :model-value="record.is_enable"
+                                @change="(value) => handleToggleStatus(record, value)"
+                            />
                         </template>
                     </a-table-column>
                     <a-table-column title="操作" data-index="operations">
@@ -145,6 +145,7 @@ import {
     getPanelList,
     batchDeletePanel,
     batchTogglePanelStatus,
+    togglePanelStatus,
     refreshPanelToken,
     PanelInfo,
 } from "@/api/panel";
@@ -331,7 +332,23 @@ export default defineComponent({
                 Message.error('刷新Token失败');
             }
         };
+
+        // 切换面板启用状态
+        const handleToggleStatus = async (record: any, value: string | number | boolean) => {
+            try {
+                // 将 value 转换为 boolean 类型
+                const isEnable = Boolean(value);
+                await togglePanelStatus({ id: record.id, is_enable: isEnable });
+                // 更新本地数据
+                record.is_enable = isEnable;
+                Message.success(isEnable ? "启用成功" : "禁用成功");
+            } catch (err) {
+                // 如果失败，刷新数据以恢复原状态
+                updateData();
+            }
+        };
         return {
+            handleToggleStatus,
             refreshTokenFuc,
             onPageSizeChange,
             batchEnable,
