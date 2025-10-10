@@ -7,6 +7,7 @@ import Dashboard from "./dashboard";
 import Cdkey from "./cdkey";
 import Panel from "./panel";
 import Variable from "./variable";
+import Plugin from "./plugin";
 // import Service from "./service";
 
 export default [
@@ -14,6 +15,7 @@ export default [
     // Service,
     Variable,
     Panel,
+    Plugin,
     Cdkey,
     // Visualization,
     // List,
