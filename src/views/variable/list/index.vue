@@ -170,7 +170,6 @@
                     <a-table-column title="名称" data-index="name" />
                     <a-table-column title="备注" data-index="remarks" />
                     <a-table-column title="负载数量" data-index="quantity" />
-                    <!-- <a-table-column title="匹配正则" data-index="regex" />-->
                     <a-table-column title="模式" data-index="mode">
                         <template #cell="{ record }">
                             {{ record.mode === 1 ? "新建" : "更新" }}

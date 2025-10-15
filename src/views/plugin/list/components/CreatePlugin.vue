@@ -14,14 +14,15 @@
             <a-form-item field="trigger_event" label="触发事件" validate-trigger="blur">
                 <a-select v-model="form.trigger_event" placeholder="请选择触发事件">
                     <a-option value="before_submit">提交前</a-option>
-                    <a-option value="after_submit">提交后</a-option>
-                    <a-option value="on_error">发生错误时</a-option>
+                    <!-- 以下功能暂未开发完成，暂时屏蔽 -->
+                    <!-- <a-option value="after_submit">提交后</a-option> -->
+                    <!-- <a-option value="on_error">发生错误时</a-option> -->
                 </a-select>
             </a-form-item>
             <a-form-item field="priority" label="优先级">
                 <a-input-number
                     v-model="form.priority"
-                    placeholder="数值越大优先级越高"
+                    placeholder="数值越小优先级越高"
                     :min="0"
                     :max="100"
                 />

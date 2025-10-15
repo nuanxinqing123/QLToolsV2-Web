@@ -29,11 +29,11 @@
                     allow-clear
                 >
                     <a-option :value="1">新建模式</a-option>
-                    <a-option :value="3">更新模式</a-option>
+                    <a-option :value="2">更新模式</a-option>
                 </a-select>
             </a-form-item>
             <a-form-item
-                v-if="form.mode === 3"
+                v-if="form.mode === 2"
                 field="regex_update"
                 label="匹配正则"
             >
@@ -85,10 +85,6 @@
                 label="提示内容"
                 v-if="form.is_prompt"
             >
-<!--                <a-input-->
-<!--                    v-model="form.prompt_content"-->
-<!--                    placeholder="请输入提示内容"-->
-<!--                />-->
               <div style="border: 1px solid #ccc">
                 <Toolbar
                     style="border-bottom: 1px solid #ccc"
