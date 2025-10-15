@@ -166,7 +166,7 @@
                                 测试
                             </a-button>
                             <a-popconfirm
-                                content="是否确认删除该插件?"
+                                content="操作将自动移除所有与变量的绑定关系, 是否确认删除该插件?"
                                 @ok="goDelete(record)"
                             >
                                 <a-button
