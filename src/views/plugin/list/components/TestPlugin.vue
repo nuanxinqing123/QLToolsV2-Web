@@ -5,13 +5,12 @@
         width="900px"
         unmount-on-close
         @cancel="handleCancel"
-        @ok="handleTest"
     >
         <a-form :model="form" :label-col-props="{ span: 4 }" :wrapper-col-props="{ span: 20 }">
             <a-form-item label="脚本内容">
                 <a-textarea
                     v-model="form.script_content"
-                    placeholder="请输入Python脚本内容"
+                    placeholder="请输入JavaScript脚本内容"
                     :auto-size="{ minRows: 10, maxRows: 15 }"
                     style="font-family: 'Courier New', monospace;"
                     readonly
@@ -39,7 +38,7 @@
                         <icon-check-circle v-if="testResult.success" />
                         <icon-close-circle v-else />
                     </template>
-                    执行时间: {{ testResult.execution_time }}秒
+                    执行时间: {{ testResult.execution_time }}ms
                 </a-alert>
 
                 <a-descriptions
@@ -66,8 +65,15 @@
                     </a-descriptions-item>
                 </a-descriptions>
             </div>
-            <a-empty v-else description="暂无测试结果，请点击确定按钮开始测试" />
+            <a-empty v-else description="暂无测试结果，请点击测试按钮开始测试" />
         </a-spin>
+
+        <template #footer>
+            <a-space>
+                <a-button @click="handleCancel">关闭</a-button>
+                <a-button type="primary" :loading="testing" @click="handleTest">测试</a-button>
+            </a-space>
+        </template>
     </a-modal>
 </template>
 
@@ -159,7 +165,5 @@ const handleTest = async () => {
     } finally {
         testing.value = false;
     }
-    
-    return false; // 阻止弹窗关闭
 };
 </script>
