@@ -10,6 +10,11 @@
             :pop-data="popBindData"
             @updateData="updateData"
         ></BindPanel>
+        <BindPlugin
+            v-model:visible="bindPluginVisible"
+            :pop-data="popBindPluginData"
+            @updateData="updateData"
+        ></BindPlugin>
         <Breadcrumb :items="['变量', '查询变量']" />
         <a-card class="general-card" title="列表">
             <a-row v-if="false">
@@ -188,7 +193,7 @@
                         <template #cell="{ record }">
                             <a-switch
                                 :model-value="record.is_enable"
-                                @change="(value: boolean) => handleToggleStatus(record, value)"
+                                @change="(value: string | number | boolean) => handleToggleStatus(record, value)"
                             />
                         </template>
                     </a-table-column>
@@ -217,6 +222,14 @@
                                 @click="openBindPop(record)"
                             >
                                 绑定面板
+                            </a-button>
+                            <a-button
+                                type="text"
+                                size="small"
+                                style="margin-left: 8px"
+                                @click="openBindPluginPop(record)"
+                            >
+                                绑定插件
                             </a-button>
                             <!-- 删除 -->
 
@@ -258,6 +271,7 @@ import verticalVideoIcon from "@/assets/icons/video-vertical.svg?url";
 import { Message } from "@arco-design/web-vue";
 import Create from "./components/Create.vue";
 import BindPanel from "./components/BindPanel.vue";
+import BindPlugin from "./components/BindPlugin.vue";
 import { dateToDateStr } from "@/utils/common";
 
 const generateFormModel = () => {
@@ -274,6 +288,7 @@ export default defineComponent({
     components: {
         Create,
         BindPanel,
+        BindPlugin,
     },
     setup() {
         const { loading, setLoading } = useLoading(true);
@@ -452,6 +467,14 @@ export default defineComponent({
             bindVisible.value = true;
         };
 
+        // 绑定插件弹窗相关
+        const bindPluginVisible = ref(false);
+        const popBindPluginData = ref({});
+        const openBindPluginPop = (item: any) => {
+            popBindPluginData.value = item;
+            bindPluginVisible.value = true;
+        };
+
         // 刷新缓存功能已移除，如需要请使用新的API
         const refreshVariableCache = async () => {
             Message.info("刷新缓存功能已移除");
@@ -478,6 +501,9 @@ export default defineComponent({
             openBindPop,
             popBindData,
             bindVisible,
+            bindPluginVisible,
+            popBindPluginData,
+            openBindPluginPop,
             onPageSizeChange,
             batchEnable,
             batchDisable,

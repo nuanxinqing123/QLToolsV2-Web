@@ -121,6 +121,22 @@ export interface GetPluginEnvsResponse {
   envs: PluginEnvRelationInfo[]
 }
 
+export interface EnvPluginRelationInfo {
+  plugin_id: number
+  plugin_name: string
+  description: string
+  trigger_event: string
+  config: string
+  execution_order: number
+  is_enable: boolean
+  created_at: string
+}
+
+export interface GetEnvPluginsResponse {
+  env_id: number
+  plugins: EnvPluginRelationInfo[]
+}
+
 export interface PluginExecutionLogInfo {
   id: number
   plugin_id: number
@@ -228,6 +244,14 @@ export function unbindPluginFromEnv(data: UnbindPluginFromEnvRequest) {
  */
 export function getPluginEnvs(pluginId: number) {
   return axios.get<GetPluginEnvsResponse>(`/api/plugin/envs/${pluginId}`)
+}
+
+/**
+ * 获取环境变量关联插件
+ * 获取指定环境变量关联的所有插件信息
+ */
+export function getEnvPlugins(envId: number) {
+  return axios.get<GetEnvPluginsResponse>(`/api/env/plugins/${envId}`)
 }
 
 /**
