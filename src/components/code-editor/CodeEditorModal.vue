@@ -17,12 +17,12 @@
                         </template>
                         保存
                     </a-button>
-                    <a-button @click="handleFormat">
+                    <!-- <a-button @click="handleFormat">
                         <template #icon>
                             <icon-code />
                         </template>
                         格式化代码
-                    </a-button>
+                    </a-button> -->
                     <a-button @click="handleCancel">
                         <template #icon>
                             <icon-close />

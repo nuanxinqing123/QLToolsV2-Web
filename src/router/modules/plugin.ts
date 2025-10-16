@@ -20,15 +20,15 @@ export default {
                 role: [RoleEnum.ADMIN],
             },
         },
-        {
-            path: "plugin-logs",
-            name: "plugin-logs",
-            component: () => import("@/views/plugin/logs/index.vue"),
-            meta: {
-                locale: "执行日志",
-                requiresAuth: true,
-                role: [RoleEnum.ADMIN],
-            },
-        },
+        // {
+        //     path: "plugin-logs",
+        //     name: "plugin-logs",
+        //     component: () => import("@/views/plugin/logs/index.vue"),
+        //     meta: {
+        //         locale: "执行日志",
+        //         requiresAuth: true,
+        //         role: [RoleEnum.ADMIN],
+        //     },
+        // },
     ],
 };
