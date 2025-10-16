@@ -141,8 +141,9 @@ export default {
             localStorage.setItem('cd-key', this.addData.key)
           }
           setTimeout(() => {
-            location.reload()
-          }, 1500)
+            // 清空数据值字段
+            this.addData.value = ''
+          }, 1000)
         } else {
           Message.warning(data.message || '提交失败')
         }
