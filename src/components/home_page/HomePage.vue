@@ -45,7 +45,7 @@
                 v-model="addData.remark" />
             </div>
             <div style="text-align: center; padding-top: 20px;">
-              <a-button type="primary" style="width: 200px;" :disabled="nextDisabled" @click="handleSubmit">提&ensp;&ensp;交</a-button>
+              <a-button type="primary" style="width: 200px;" :disabled="nextDisabled || !addData.value.trim()" @click="handleSubmit">提&ensp;&ensp;交</a-button>
             </div>
         </a-form>
       </div>
