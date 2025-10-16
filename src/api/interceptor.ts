@@ -14,6 +14,42 @@ let isRefreshing = false;
 // 存储因令牌过期而挂起的请求
 let requests: ((token: string) => void)[] = [];
 
+// 防抖相关：存储正在进行的请求
+const pendingRequests = new Map<string, boolean>();
+
+/**
+ * 生成请求的唯一标识
+ * 基于请求方法、URL和参数生成唯一key
+ */
+function generateRequestKey(config: AxiosRequestConfig): string {
+    const { method, url, params, data } = config;
+    // 将请求参数序列化为字符串，用于生成唯一标识
+    const paramsStr = params ? JSON.stringify(params) : '';
+    const dataStr = data ? JSON.stringify(data) : '';
+    return `${method}:${url}:${paramsStr}:${dataStr}`;
+}
+
+/**
+ * 检查请求是否正在进行中
+ */
+function isPending(key: string): boolean {
+    return pendingRequests.has(key);
+}
+
+/**
+ * 添加请求到待处理列表
+ */
+function addPendingRequest(key: string): void {
+    pendingRequests.set(key, true);
+}
+
+/**
+ * 从待处理列表中移除请求
+ */
+function removePendingRequest(key: string): void {
+    pendingRequests.delete(key);
+}
+
 export interface HttpResponse<T = unknown> {
     status: number;
     msg: string;
@@ -30,6 +66,20 @@ axios.defaults.timeout = 5000;
 // 请求拦截器
 axios.interceptors.request.use(
     (config: any) => {
+        // 生成请求唯一标识
+        const requestKey = generateRequestKey(config);
+        
+        // 检查是否有相同的请求正在进行
+        if (isPending(requestKey)) {
+            // 如果有相同请求正在进行，取消当前请求
+            return Promise.reject(new Error('重复请求已被拦截'));
+        }
+        
+        // 将当前请求添加到待处理列表
+        addPendingRequest(requestKey);
+        // 将 requestKey 存储到 config 中，便于响应时移除
+        config.requestKey = requestKey;
+        
         const token = getAccessToken();
         if (token && config.headers) {
             config.headers.Authorization = `Bearer ${token}`;
@@ -45,6 +95,12 @@ axios.interceptors.request.use(
 axios.interceptors.response.use(
     // (response: AxiosResponse<HttpResponse>) => {
     (response: any) => {
+        // 请求完成后，从待处理列表中移除
+        const requestKey = response.config?.requestKey;
+        if (requestKey) {
+            removePendingRequest(requestKey);
+        }
+        
         const res = response.data;
         if (res.code !== 20000) {
             Message.error({
@@ -57,6 +113,12 @@ axios.interceptors.response.use(
     },
     async (error) => {
         const { response, config } = error;
+        
+        // 请求失败后，从待处理列表中移除
+        const requestKey = config?.requestKey;
+        if (requestKey) {
+            removePendingRequest(requestKey);
+        }
         // 当访问令牌过期时，响应状态码通常为401
         if (response && response.status === 401 && config && !config.url.includes('/api/auth/refresh')) {
             if (!isRefreshing) {
@@ -108,10 +170,13 @@ axios.interceptors.response.use(
             }
         }
 
-        Message.error({
-            content: error.msg || '请求失败',
-            duration: 5 * 1000,
-        });
+        // 如果是重复请求被拦截，不显示错误提示
+        if (error.message !== '重复请求已被拦截') {
+            Message.error({
+                content: error.msg || '请求失败',
+                duration: 5 * 1000,
+            });
+        }
         return Promise.reject(error);
     }
 );
