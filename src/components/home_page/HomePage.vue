@@ -133,14 +133,19 @@ export default {
           remarks: this.addData.remark
         }
         const { data } = await submitVariable(submitData)
-        Message.success(data.message || '提交成功')
-        // 设置卡密
-        if (this.addData.key) {
-          localStorage.setItem('cd-key', this.addData.key)
+        // 判断返回code，只有code == 20000时才继续执行
+        if (data.success === true) {
+          Message.success(data.message || '提交成功')
+          // 设置卡密
+          if (this.addData.key) {
+            localStorage.setItem('cd-key', this.addData.key)
+          }
+          setTimeout(() => {
+            location.reload()
+          }, 1500)
+        } else {
+          Message.warning(data.message || '提交失败')
         }
-        setTimeout(() => {
-          location.reload()
-        }, 1500)
       } catch (error) {
         Message.warning(error.message || '提交失败')
       }
